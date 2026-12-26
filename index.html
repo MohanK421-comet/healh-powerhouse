@@ -8,6 +8,8 @@
 <style>
 :root{color-scheme:dark;--bg:#101411;--panel:#191f1b;--panel2:#202923;--text:#f2f5f2;--muted:#9ca99f;--line:#303b33;--green:#b7f36b;--lime:#d9ff9d;--orange:#ffba69;--blue:#76d8e8;--red:#ff8585;--radius:20px;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#26352a 0,transparent 45%),var(--bg);color:var(--text);min-height:100vh}button,input,select{font:inherit}button{color:inherit;cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--green);outline-offset:2px}.app{max-width:900px;margin:auto;padding:22px 18px calc(100px + env(safe-area-inset-bottom))}.topbar{display:flex;justify-content:space-between;align-items:center;margin:2px 2px 22px}.brand{display:flex;align-items:center;gap:10px;font-weight:850;letter-spacing:-.04em;font-size:19px}.brand-mark{height:34px;width:34px;display:grid;place-items:center;background:var(--green);color:#142010;border-radius:12px;font-size:20px}.date-label{color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}.page-title{font-size:32px;line-height:1.1;letter-spacing:-.045em;margin:5px 0 20px}.date-control{margin:-4px 0 18px}.date-control input{max-width:190px}.panel{background:linear-gradient(145deg,rgba(255,255,255,.035),transparent 65%),var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:14px}.panel h2,.panel h3{margin:0 0 12px;letter-spacing:-.025em}.panel h2{font-size:18px}.subtle{color:var(--muted);font-size:13px}.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:var(--panel2);border:1px solid var(--line);border-radius:17px;padding:15px 14px;min-width:0}.stat-head{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px;font-weight:750}.stat-icon{font-size:17px}.stat-value{font-size:25px;font-weight:850;letter-spacing:-.045em;margin:13px 0 8px}.stat-value small{font-size:13px;color:var(--muted);letter-spacing:0;font-weight:650}.track{height:7px;background:#354038;border-radius:9px;overflow:hidden}.fill{height:100%;border-radius:inherit;background:var(--green);transition:width .25s}.fill.protein{background:var(--orange)}.fill.water{background:var(--blue)}.fill.steps{background:#c5a1ff}.stat-foot{font-size:11px;color:var(--muted);margin-top:7px}.remaining-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:11px}.remaining{background:#1c241d;border:1px solid #334231;border-radius:15px;padding:13px}.remaining span{display:block;color:var(--muted);font-size:12px}.remaining strong{display:block;font-size:22px;letter-spacing:-.04em;margin-top:4px}.actions{display:flex;gap:9px;flex-wrap:wrap}.btn{border:1px solid var(--line);border-radius:13px;background:var(--panel2);padding:11px 14px;min-height:46px;font-weight:750}.btn.primary{background:var(--green);color:#13200f;border-color:var(--green)}.btn.ghost{background:transparent}.btn.danger{color:var(--red)}.btn.small{padding:7px 10px;min-height:38px;font-size:13px}.btn:disabled{opacity:.45;cursor:not-allowed}.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.field{display:flex;flex-direction:column;gap:6px;flex:1;min-width:120px}.field label{font-size:12px;color:var(--muted);font-weight:700}.field input,.field select,.search{width:100%;height:46px;border:1px solid var(--line);background:#111713;border-radius:12px;padding:0 12px;color:var(--text)}input[type=number]{appearance:textfield}.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.section-head h2{margin:0}.food-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.food-card{width:100%;text-align:left;border:1px solid var(--line);background:var(--panel2);border-radius:15px;padding:13px;min-height:92px}.food-card:hover{border-color:#799d5a}.food-card strong{display:block;font-size:14px;line-height:1.3}.food-meta{color:var(--muted);font-size:12px;margin-top:6px}.estimate{color:var(--orange);font-size:10px;font-weight:800;letter-spacing:.04em;margin-left:4px}.food-entry{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:12px 0}.food-entry:last-child{border-bottom:0;padding-bottom:0}.entry-main{min-width:0}.entry-main strong{font-size:14px}.entry-main .subtle{font-size:12px;margin-top:3px}.quantity{display:flex;align-items:center;gap:7px;white-space:nowrap}.quantity .btn{min-height:34px;padding:4px 10px;border-radius:10px}.quantity .count{min-width:20px;text-align:center;font-weight:800}.summary-line{display:flex;justify-content:space-between;margin:12px 0 0;font-size:13px;color:var(--muted)}.summary-line strong{color:var(--text)}.split-select{display:flex;gap:8px;margin-bottom:13px}.split-select button{flex:1}.split-select .active{border-color:var(--green);color:var(--green);background:#263321}.exercise{padding:13px 0;border-bottom:1px solid var(--line)}.exercise:last-child{border-bottom:0;padding-bottom:0}.exercise-top{display:flex;justify-content:space-between;gap:10px;align-items:start}.exercise-name{font-weight:800;font-size:15px}.tip{color:var(--muted);font-size:11px;margin-top:4px}.check{width:24px;height:24px;accent-color:var(--green)}.exercise-inputs{display:flex;gap:8px;align-items:end;margin-top:11px}.exercise-inputs .field{min-width:66px;max-width:90px}.exercise-inputs input{height:40px}.timer-face{text-align:center;font-size:58px;font-weight:850;letter-spacing:-.06em;margin:7px 0 14px;font-variant-numeric:tabular-nums}.timer-buttons{justify-content:center}.timer-buttons .active{border-color:var(--green);color:var(--green)}.camera-button{width:100%;margin-top:12px}.table-wrap{overflow-x:auto}.progress-table{width:100%;border-collapse:collapse;min-width:660px;font-size:12px}.progress-table th,.progress-table td{text-align:right;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}.progress-table th{color:var(--muted);font-size:11px}.progress-table th:first-child,.progress-table td:first-child{text-align:left}.chart{display:flex;align-items:end;gap:5px;height:115px;margin:14px 0 4px;padding:0 2px;border-bottom:1px solid var(--line)}.chart-col{flex:1;display:flex;align-items:end;justify-content:center;height:100%;position:relative}.chart-bar{width:min(24px,75%);min-height:2px;background:linear-gradient(0deg,#719c43,var(--green));border-radius:5px 5px 0 0}.chart-label{position:absolute;bottom:-20px;color:var(--muted);font-size:9px}.avg-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:25px}.avg{padding:11px;background:var(--panel2);border-radius:12px}.avg span{display:block;color:var(--muted);font-size:11px}.avg strong{font-size:16px;display:block;margin-top:4px}.preset-list{display:grid;gap:8px}.preset-row{padding:11px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;align-items:center}.preset-row:last-child{border:0}.preset-title{font-size:13px;font-weight:750}.preset-actions{display:flex;gap:6px}.hidden{display:none!important}.empty{text-align:center;color:var(--muted);padding:20px 0;font-size:13px}.toast{position:fixed;z-index:5;bottom:calc(82px + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,12px);opacity:0;pointer-events:none;background:var(--green);color:#172110;font-weight:800;padding:12px 16px;border-radius:12px;transition:.2s}.toast.show{opacity:1;transform:translate(-50%,0)}.bottom-nav{position:fixed;z-index:4;bottom:0;left:0;right:0;background:rgba(16,20,17,.94);backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:8px 5px calc(8px + env(safe-area-inset-bottom));display:flex;justify-content:center}.nav-inner{width:min(900px,100%);display:flex;justify-content:space-around}.nav-btn{border:0;background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 9px;min-width:58px;min-height:52px;font-size:10px;font-weight:750}.nav-btn span:first-child{font-size:19px}.nav-btn.active{color:var(--green)}.nav-btn.active span:first-child{filter:drop-shadow(0 0 6px #b7f36b55)}.notice{font-size:12px;color:var(--muted);margin-top:8px}.file-input{display:none}
+.preset-row>div:first-child{min-width:0;overflow-wrap:anywhere}
+.preset-actions{flex-shrink:0}.preset-row:last-child{border:0}.preset-title{font-size:13px;font-weight:750}.preset-actions{display:flex;gap:6px}.hidden{display:none!important}.empty{text-align:center;color:var(--muted);padding:20px 0;font-size:13px}.toast{position:fixed;z-index:5;bottom:calc(82px + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,12px);opacity:0;pointer-events:none;background:var(--green);color:#172110;font-weight:800;padding:12px 16px;border-radius:12px;transition:.2s}.toast.show{opacity:1;transform:translate(-50%,0)}.bottom-nav{position:fixed;z-index:4;bottom:0;left:0;right:0;background:rgba(16,20,17,.94);backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:8px 5px calc(8px + env(safe-area-inset-bottom));display:flex;justify-content:center}.nav-inner{width:min(900px,100%);display:flex;justify-content:space-around}.nav-btn{border:0;background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 9px;min-width:58px;min-height:52px;font-size:10px;font-weight:750}.nav-btn span:first-child{font-size:19px}.nav-btn.active{color:var(--green)}.nav-btn.active span:first-child{filter:drop-shadow(0 0 6px #b7f36b55)}.notice{font-size:12px;color:var(--muted);margin-top:8px}.file-input{display:none}
 @media(min-width:620px){.app{padding-top:30px}.stats-grid{grid-template-columns:repeat(4,1fr)}.stat{padding:17px}.food-grid{grid-template-columns:repeat(3,1fr)}.avg-grid{grid-template-columns:repeat(4,1fr)}.page-title{font-size:38px}.split-select{max-width:430px}.remaining strong{font-size:25px}}
 @media(max-width:380px){.app{padding-left:12px;padding-right:12px}.panel{padding:14px}.nav-btn{padding-left:5px;padding-right:5px}.food-grid{grid-template-columns:1fr}.page-title{font-size:28px}}
 .coach-video-shell{position:relative;width:100%;aspect-ratio:4/3;max-height:65vh;background:#090d0a;border:1px solid var(--line);border-radius:16px;overflow:hidden}
@@ -29,6 +31,17 @@
 .coach-calibration-actions .btn{flex:1 1 145px}
 .food-tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:-3px 0 14px}
 .food-tools .btn{min-height:58px;font-size:14px}
+.food-search-form{display:flex;gap:9px;align-items:end;margin-bottom:12px}
+.food-search-form .field{min-width:0}
+.food-search-form .btn{white-space:nowrap}
+.food-category-chips{display:flex;gap:8px;overflow-x:auto;margin:12px 0;padding-bottom:4px;scrollbar-width:thin}
+.food-category-chips .btn{flex:0 0 auto;white-space:nowrap}
+.food-category-chips .btn.active{border-color:var(--green);color:var(--green);background:#263321}
+.food-search-results{display:grid;gap:8px;margin-top:12px}
+.food-search-result{width:100%;text-align:left}
+.food-search-result strong{display:block}
+.food-search-result .food-meta{line-height:1.5}
+.food-card{min-height:120px}
 .barcode-video-shell{position:relative;width:100%;aspect-ratio:4/3;max-height:54vh;background:#090d0a;border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:12px}
 .barcode-video-shell video{width:100%;height:100%;object-fit:cover}
 .barcode-lookup{display:flex;gap:9px;align-items:end;margin-top:14px}
@@ -43,7 +56,7 @@
 .food-preview strong{color:var(--text)}
 .manual-preset-check{display:flex;align-items:center;gap:8px;margin-top:12px;color:var(--muted);font-size:13px}
 .manual-preset-check input{width:22px;height:22px;accent-color:var(--green)}
-@media(max-width:380px){.barcode-lookup{align-items:stretch;flex-direction:column}.barcode-lookup .btn{width:100%}.food-editor-fields{gap:8px}}
+@media(max-width:380px){.barcode-lookup,.food-search-form{align-items:stretch;flex-direction:column}.barcode-lookup .btn,.food-search-form .btn{width:100%}.food-editor-fields{gap:8px}}
 </style>
 </head>
 <body>
@@ -137,22 +150,206 @@ const CoachRepLogic = Object.freeze({
       ["Calf raises", "Use a full range of motion and pause at the top."]
     ]
   };
+  const FOOD_CATEGORIES=["All","Home","Nepali/South Asian","Mexican","Asian","Italian","Fast Food","Pizza","Breakfast","Sauces","Snacks","Drinks","High Protein"];
+  const EXTRA_FOODS = [
+    ["home-white-rice","White rice","1 cup cooked (158 g)",205,4,45,0,"Home"],
+    ["home-brown-rice","Brown rice","1 cup cooked (195 g)",216,5,45,2,"Home"],
+    ["home-fried-rice","Fried rice","1 cup (198 g)",333,6,43,14,"Home"],
+    ["home-pasta-cup","Pasta","1 cup cooked (140 g)",221,8,43,1,"Home"],
+    ["home-spaghetti-meat-sauce","Spaghetti with meat sauce","1 plate (about 2 cups)",450,22,60,14,"Home"],
+    ["home-mac-cheese","Mac and cheese","1 cup",310,12,43,10,"Home"],
+    ["home-mashed-potatoes","Mashed potatoes","1 cup",210,4,35,7,"Home"],
+    ["home-baked-potato","Baked potato","1 medium (173 g)",161,4,37,0,"Home"],
+    ["home-sweet-potato","Sweet potato","1 medium (130 g)",112,2,26,0,"Home"],
+    ["breakfast-oatmeal","Oatmeal","1 cup cooked",154,6,27,3,"Breakfast"],
+    ["breakfast-cereal-milk","Cereal with milk","1 bowl (about 1.5 cups)",250,10,43,5,"Breakfast"],
+    ["breakfast-toast-butter","Toast with butter","2 slices",250,7,31,11,"Breakfast"],
+    ["home-peanut-butter-sandwich","Peanut butter sandwich","1 sandwich",400,16,39,22,"Home"],
+    ["home-grilled-cheese","Grilled cheese","1 sandwich",400,17,35,21,"Home"],
+    ["home-chicken-breast","Chicken breast","6 oz cooked (170 g)",284,53,0,6,"Home"],
+    ["home-chicken-thigh","Chicken thigh","6 oz cooked (170 g)",330,40,0,18,"Home"],
+    ["home-ground-beef","Ground beef","4 oz cooked (113 g)",287,26,0,19,"Home"],
+    ["home-ground-turkey","Ground turkey","4 oz cooked (113 g)",240,29,0,13,"Home"],
+    ["home-salmon","Salmon fillet","6 oz cooked (170 g)",367,39,0,22,"Home"],
+    ["home-tuna-can","Tuna, canned and drained","1 can (120 g)",132,29,0,1,"Home"],
+    ["home-shrimp","Shrimp","4 oz cooked (113 g)",120,23,0,2,"Home"],
+    ["home-egg-whites","Egg whites","1 cup",126,26,2,0,"Breakfast"],
+    ["home-bacon","Bacon","2 slices",86,6,0,7,"Breakfast"],
+    ["home-sausage","Breakfast sausage","2 links",170,10,2,14,"Breakfast"],
+    ["breakfast-pancakes","Pancakes","2 medium pancakes",350,9,56,10,"Breakfast"],
+    ["breakfast-waffles","Waffles","2 standard waffles",360,8,50,13,"Breakfast"],
+    ["home-homemade-fries","Homemade fries","1 cup",240,4,35,10,"Home"],
+    ["home-air-fryer-fries","Air-fryer fries","1 cup",180,3,29,6,"Home"],
+    ["home-broccoli","Broccoli","1 cup cooked",55,4,11,1,"Home"],
+    ["home-mixed-vegetables","Mixed vegetables","1 cup",100,4,20,1,"Home"],
+    ["home-salad-ranch","Salad with ranch","2 cups salad + 2 tbsp ranch",250,5,14,19,"Home"],
+    ["home-banana","Banana","1 medium",105,1,27,0,"Home"],
+    ["home-apple","Apple","1 medium",95,0,25,0,"Home"],
+    ["home-orange","Orange","1 medium",62,1,15,0,"Home"],
+    ["home-grapes","Grapes","1 cup",104,1,27,0,"Home"],
+    ["home-strawberries","Strawberries","1 cup",49,1,12,0,"Home"],
+    ["home-avocado-half","Avocado","1/2 medium",120,2,6,11,"Home"],
+    ["home-greek-yogurt","Greek yogurt, plain","170 g cup",100,17,6,0,"Home"],
+    ["home-cottage-cheese","Cottage cheese, low-fat","1/2 cup",110,14,5,3,"Home"],
+    ["home-milk","Milk, 2%","1 glass (1 cup)",122,8,12,5,"Home"],
+    ["home-protein-shake","Protein shake with water","1 scoop",120,24,3,1,"Home"],
+    ["nepali-chicken-momo","Chicken momo, steamed","10 pieces",500,28,65,14,"Nepali/South Asian"],
+    ["nepali-fried-momo","Chicken momo, fried","10 pieces",650,28,65,28,"Nepali/South Asian"],
+    ["nepali-dal-bhat","Dal bhat plate","1 plate (rice, dal, vegetables)",650,22,105,14,"Nepali/South Asian"],
+    ["nepali-chicken-curry-rice","Chicken curry with rice","1 plate",650,38,78,18,"Nepali/South Asian"],
+    ["nepali-goat-curry","Goat curry","1 serving (about 1 cup)",380,32,8,24,"Nepali/South Asian"],
+    ["nepali-sel-roti","Sel roti","1 ring",220,4,39,6,"Nepali/South Asian"],
+    ["nepali-aloo-paratha","Aloo paratha","1 piece",300,7,43,11,"Nepali/South Asian"],
+    ["nepali-chowmein","Nepali chowmein","1 plate",550,18,75,19,"Nepali/South Asian"],
+    ["nepali-thukpa","Thukpa","1 bowl",450,24,58,12,"Nepali/South Asian"],
+    ["nepali-samosa","Samosa","1 piece",260,5,32,13,"Nepali/South Asian"],
+    ["nepali-chicken-biryani","Chicken biryani","1 plate",650,35,82,18,"Nepali/South Asian"],
+    ["nepali-butter-chicken","Butter chicken","1 cup",450,32,14,29,"Nepali/South Asian"],
+    ["nepali-naan","Naan","1 piece",260,9,45,5,"Nepali/South Asian"],
+    ["nepali-roti","Roti","1 piece",120,4,24,1,"Nepali/South Asian"],
+    ["nepali-dal-cup","Dal","1 cup",230,15,36,4,"Nepali/South Asian"],
+    ["nepali-paneer-curry","Paneer curry","1 cup",430,22,16,31,"Nepali/South Asian"],
+    ["nepali-dosa","Dosa","1 plain dosa",170,4,29,4,"Nepali/South Asian"],
+    ["nepali-idli","Idli","4 pieces",230,7,48,1,"Nepali/South Asian"],
+    ["mex-chicken-burrito","Chicken burrito","1 burrito",700,40,78,24,"Mexican"],
+    ["mex-beef-burrito","Beef burrito","1 burrito",750,35,76,32,"Mexican"],
+    ["mex-bean-burrito","Bean burrito","1 burrito",560,22,82,15,"Mexican"],
+    ["mex-chicken-tacos","Chicken tacos","2 tacos",350,26,34,12,"Mexican"],
+    ["mex-beef-tacos","Beef tacos","2 tacos",400,24,32,20,"Mexican"],
+    ["mex-chicken-quesadilla","Chicken quesadilla","1 quesadilla",650,38,52,31,"Mexican"],
+    ["mex-cheese-quesadilla","Cheese quesadilla","1 quesadilla",550,24,50,27,"Mexican"],
+    ["mex-nachos","Nachos","1 plate",700,22,72,38,"Mexican"],
+    ["mex-chips-salsa","Chips and salsa","2 oz chips + 1/4 cup salsa",330,5,48,14,"Mexican"],
+    ["mex-chips-guac","Chips and guacamole","2 oz chips + 1/4 cup guacamole",450,6,48,27,"Mexican"],
+    ["mex-spanish-rice","Spanish rice","1 cup",250,5,48,5,"Mexican"],
+    ["mex-refried-beans","Refried beans","1/2 cup",120,7,20,2,"Mexican"],
+    ["mex-black-beans","Black beans","1/2 cup",114,8,20,0,"Mexican"],
+    ["mex-tamale","Tamale","1 medium",270,9,33,12,"Mexican"],
+    ["mex-enchiladas","Enchiladas","2 chicken enchiladas",520,32,48,22,"Mexican"],
+    ["mex-torta","Torta","1 sandwich",650,32,70,27,"Mexican"],
+    ["mex-elote","Elote","1 ear with toppings",250,7,31,13,"Mexican"],
+    ["mex-barbacoa","Barbacoa","1 serving (4 oz)",170,24,0,8,"Mexican"],
+    ["mex-carnitas","Carnitas","1 serving (4 oz)",210,23,0,13,"Mexican"],
+    ["mex-al-pastor","Al pastor","1 serving (4 oz)",220,22,5,13,"Mexican"],
+    ["mex-carne-asada","Carne asada","1 serving (4 oz)",210,27,0,11,"Mexican"],
+    ["mex-pollo-asado","Pollo asado","1 serving (4 oz)",180,28,2,6,"Mexican"],
+    ["mex-birria","Birria","1 serving (4 oz)",280,25,4,18,"Mexican"],
+    ["mex-chorizo","Chorizo","1 serving (4 oz)",455,24,3,38,"Mexican"],
+    ["mex-ground-beef","Taco ground beef","1 serving (4 oz)",290,24,2,21,"Mexican"],
+    ["mex-chicken-tinga","Chicken tinga","1 serving (4 oz)",190,27,5,6,"Mexican"],
+    ["mex-sofritas","Sofritas","1 serving (4 oz)",150,8,9,9,"Mexican"],
+    ["mex-fajita-veggies","Fajita vegetables","1 cup",80,2,12,3,"Mexican"],
+    ["mex-cilantro-rice","Cilantro-lime rice","1 cup",210,4,42,4,"Mexican"],
+    ["mex-flour-tortilla","Flour tortilla","1 medium (8 inch)",140,4,24,4,"Mexican"],
+    ["mex-corn-tortilla","Corn tortilla","1 tortilla",60,2,12,1,"Mexican"],
+    ["mex-tortilla-chips","Tortilla chips","1 handful (1 oz)",140,2,19,7,"Mexican"],
+    ["mex-queso-fresco","Queso fresco","1 oz",80,5,1,6,"Mexican"],
+    ["mex-cotija","Cotija cheese","1 oz",100,6,1,8,"Mexican"],
+    ["mex-crema","Mexican crema","2 tbsp",60,1,2,5,"Mexican"],
+    ["asian-sushi-roll","Sushi roll","8 pieces",350,12,60,7,"Asian"],
+    ["asian-ramen","Ramen bowl","1 prepared bowl",500,12,68,20,"Asian"],
+    ["asian-pho","Pho bowl","1 bowl with beef",450,25,60,10,"Asian"],
+    ["asian-pad-thai","Pad thai","1 plate",650,25,85,23,"Asian"],
+    ["asian-fried-dumplings","Fried dumplings","6 pieces",360,14,42,15,"Asian"],
+    ["asian-spring-rolls","Spring rolls","2 pieces",240,6,34,9,"Asian"],
+    ["asian-bibimbap","Bibimbap","1 bowl",600,25,82,18,"Asian"],
+    ["asian-korean-bbq-beef","Korean BBQ beef","1 serving (5 oz)",350,30,18,18,"Asian"],
+    ["asian-shawarma-wrap","Shawarma wrap","1 wrap",600,36,58,24,"Asian"],
+    ["asian-falafel-wrap","Falafel wrap","1 wrap",550,18,68,23,"Asian"],
+    ["asian-hummus-pita","Hummus with pita","1 pita + 1/4 cup hummus",360,12,54,11,"Asian"],
+    ["asian-gyro","Gyro","1 sandwich",600,30,55,29,"Asian"],
+    ["home-jerk-chicken-rice","Jerk chicken with rice","1 plate",650,38,75,20,"Home"],
+    ["home-oxtail-plate","Oxtail plate","1 serving with rice",800,35,78,38,"Home"],
+    ["home-plantains","Plantains","1 cup fried",365,2,58,14,"Home"],
+    ["italian-lasagna","Lasagna","1 slice",450,25,40,21,"Italian"],
+    ["italian-fettuccine-alfredo","Fettuccine alfredo","1 plate",800,24,88,39,"Italian"],
+    ["italian-garlic-bread","Garlic bread","2 slices",260,7,32,12,"Italian"],
+    ["pizza-little-caesars-pepperoni","Little Caesars pepperoni slice","1 classic slice",280,14,32,11,"Pizza"],
+    ["pizza-little-caesars-cheese","Little Caesars cheese slice","1 classic slice",250,12,31,9,"Pizza"],
+    ["pizza-dominos-pepperoni","Domino's pepperoni slice","1 large hand-tossed slice",300,13,34,13,"Pizza"],
+    ["pizza-hut-slice","Pizza Hut pepperoni slice","1 medium pan slice",300,13,32,14,"Pizza"],
+    ["fastfood-big-mac","Big Mac","1 burger",590,25,46,34,"Fast Food"],
+    ["fastfood-mcdonalds-fries","McDonald's fries, medium","1 medium serving",320,5,43,15,"Fast Food"],
+    ["fastfood-mcchicken","McChicken","1 sandwich",400,14,40,21,"Fast Food"],
+    ["fastfood-chick-fil-a-sandwich","Chick-fil-A chicken sandwich","1 sandwich",420,29,41,18,"Fast Food"],
+    ["fastfood-nuggets-8","Chicken nuggets","8 pieces",360,20,20,22,"Fast Food"],
+    ["fastfood-daves-single","Dave's Single","1 burger",570,30,39,34,"Fast Food"],
+    ["fastfood-crunchwrap","Crunchwrap Supreme","1 wrap",530,16,71,21,"Fast Food"],
+    ["fastfood-taco-bell-soft-taco","Taco Bell soft taco","1 taco",180,9,18,8,"Fast Food"],
+    ["fastfood-chipotle-chicken-bowl","Chipotle chicken bowl","1 bowl (rice, beans, salsa)",650,45,75,18,"Fast Food"],
+    ["fastfood-panda-orange-chicken","Panda Express orange chicken","1 serving (5.7 oz)",490,25,51,23,"Fast Food"],
+    ["fastfood-panda-teriyaki","Panda Express teriyaki chicken","1 serving (5.7 oz)",340,41,14,13,"Fast Food"],
+    ["fastfood-subway-turkey-footlong","Subway turkey footlong","1 footlong sandwich",720,40,92,16,"Fast Food"],
+    ["fastfood-whopper","Whopper","1 burger",670,28,54,40,"Fast Food"],
+    ["fastfood-popeyes-sandwich","Popeyes chicken sandwich","1 sandwich",700,28,50,42,"Fast Food"],
+    ["fastfood-kfc-drumstick","KFC fried chicken drumstick","1 drumstick",120,12,4,7,"Fast Food"],
+    ["sauce-ranch","Ranch","2 tbsp",140,1,2,14,"Sauces"],
+    ["sauce-bbq","BBQ sauce","2 tbsp",60,0,15,0,"Sauces"],
+    ["sauce-ketchup","Ketchup","2 tbsp",40,1,10,0,"Sauces"],
+    ["sauce-mayo","Mayonnaise","2 tbsp",180,0,0,20,"Sauces"],
+    ["sauce-light-mayo","Light mayonnaise","2 tbsp",70,0,2,7,"Sauces"],
+    ["sauce-mustard","Mustard","2 tbsp",10,1,1,0,"Sauces"],
+    ["sauce-honey-mustard","Honey mustard","2 tbsp",120,0,14,7,"Sauces"],
+    ["sauce-hot-sauce","Hot sauce","2 tbsp",0,0,0,0,"Sauces"],
+    ["sauce-sriracha","Sriracha","2 tbsp",30,1,7,0,"Sauces"],
+    ["sauce-creamy-sriracha","Creamy sriracha","2 tbsp",160,0,3,16,"Sauces"],
+    ["sauce-buffalo","Buffalo sauce","2 tbsp",30,0,1,3,"Sauces"],
+    ["sauce-teriyaki","Teriyaki sauce","2 tbsp",50,1,11,0,"Sauces"],
+    ["sauce-soy","Soy sauce","2 tbsp",20,2,2,0,"Sauces"],
+    ["sauce-sweet-chili","Sweet chili sauce","2 tbsp",70,0,18,0,"Sauces"],
+    ["sauce-chick-fil-a","Chick-fil-A sauce","2 tbsp",140,0,7,13,"Sauces"],
+    ["sauce-canes","Cane's sauce","2 tbsp",190,0,6,19,"Sauces"],
+    ["sauce-garlic","Garlic sauce","2 tbsp",100,1,4,9,"Sauces"],
+    ["sauce-tzatziki","Tzatziki","2 tbsp",40,2,3,2,"Sauces"],
+    ["sauce-salsa","Salsa","2 tbsp",20,1,4,0,"Sauces"],
+    ["sauce-guacamole","Guacamole","2 tbsp",50,1,3,4,"Sauces"],
+    ["sauce-queso","Queso","2 tbsp",80,3,3,6,"Sauces"],
+    ["sauce-sour-cream","Sour cream","2 tbsp",60,1,1,5,"Sauces"],
+    ["sauce-cheese","Cheese sauce","2 tbsp",90,4,4,6,"Sauces"],
+    ["sauce-alfredo","Alfredo sauce","2 tbsp",120,2,3,11,"Sauces"],
+    ["sauce-marinara","Marinara sauce","2 tbsp",30,1,5,1,"Sauces"],
+    ["sauce-pesto","Pesto","2 tbsp",160,2,2,16,"Sauces"],
+    ["sauce-peanut","Peanut sauce","2 tbsp",150,4,8,12,"Sauces"],
+    ["sauce-yum-yum","Yum yum sauce","2 tbsp",140,0,4,14,"Sauces"],
+    ["sauce-spicy-mayo","Spicy mayo","2 tbsp",190,0,1,21,"Sauces"],
+    ["sauce-chipotle-mayo","Chipotle mayo","2 tbsp",180,0,1,20,"Sauces"],
+    ["sauce-hot-honey","Hot honey","2 tbsp",120,0,30,0,"Sauces"],
+    ["sauce-maple-syrup","Maple syrup","2 tbsp",104,0,27,0,"Sauces"],
+    ["sauce-peanut-butter","Peanut butter","2 tbsp",190,7,7,16,"Sauces"],
+    ["sauce-nutella","Nutella","2 tbsp",200,2,22,12,"Sauces"],
+    ["sauce-jam","Jam","2 tbsp",100,0,26,0,"Sauces"],
+    ["sauce-butter","Butter","2 tbsp",200,0,0,23,"Sauces"],
+    ["sauce-olive-oil","Olive oil","1 tbsp",119,0,0,14,"Sauces"],
+    ["sauce-ghee","Ghee","1 tbsp",112,0,0,13,"Sauces"],
+    ["drink-coke","Coca-Cola","12 fl oz can",140,0,39,0,"Drinks"],
+    ["drink-diet-coke","Diet Coke","12 fl oz can",0,0,0,0,"Drinks"],
+    ["drink-gatorade","Gatorade","12 fl oz",80,0,21,0,"Drinks"],
+    ["drink-orange-juice","Orange juice","1 cup (8 fl oz)",112,2,26,0,"Drinks"],
+    ["snack-doritos","Doritos","1 oz small bag",150,2,18,8,"Snacks"],
+    ["snack-hot-cheetos","Hot Cheetos","1 oz",170,2,15,11,"Snacks"],
+    ["snack-buttered-popcorn","Buttered popcorn","3 cups",150,3,18,8,"Snacks"],
+    ["snack-ice-cream","Ice cream","1 scoop (1/2 cup)",140,2,17,7,"Snacks"],
+    ["snack-chocolate-bar","Chocolate bar","1 standard bar (about 1.5 oz)",220,3,26,13,"Snacks"],
+    ["snack-granola-bar","Granola bar","1 bar",190,4,29,7,"Snacks"],
+    ["snack-almonds","Almonds","1 handful (1 oz)",164,6,6,14,"Snacks"]
+  ].map(([id,name,serving,cal,protein,carbs,fat,category])=>({id,name,serving,cal,protein,carbs,fat,category,servingGrams:servingWeightGrams(serving),estimate:true}));
   const DEFAULT_FOODS = [
-    {id:"eggs",name:"3 eggs",cal:210,protein:18},
-    {id:"cereal",name:"Protein cereal bowl (2 scoops + milk)",cal:300,protein:24,estimate:true},
-    {id:"panda-teriyaki",name:"Panda half rice/half chow mein + double teriyaki",cal:1150,protein:85,estimate:true},
-    {id:"panda-chicken",name:"Panda half rice/half chow mein + grilled chicken",cal:1150,protein:88,estimate:true},
-    {id:"chicken-breast",name:"Home air-fried chicken breast 200g cooked",cal:330,protein:62,estimate:true},
-    {id:"smoothie",name:"Home smoothie (banana, frozen fruit, milk, 1 scoop whey)",cal:450,protein:35,estimate:true},
-    {id:"turkey-burger",name:"Turkey burger patty",cal:275,protein:27},
-    {id:"pomegranate",name:"Pomegranate whole",cal:230,protein:5},
-    {id:"subway",name:"Subway half sweet onion teriyaki",cal:550,protein:35,estimate:true}
+    {id:"eggs",name:"3 eggs",serving:"3 large eggs",cal:210,protein:18,carbs:1,fat:15,category:"Breakfast",servingGrams:150},
+    {id:"cereal",name:"Protein cereal bowl (2 scoops + milk)",serving:"1 bowl",cal:300,protein:24,carbs:34,fat:6,category:"Breakfast",servingGrams:350,estimate:true},
+    {id:"panda-teriyaki",name:"Panda half rice/half chow mein + double teriyaki",serving:"1 plate",cal:1150,protein:85,carbs:129,fat:40,category:"Fast Food",servingGrams:600,estimate:true},
+    {id:"panda-chicken",name:"Panda half rice/half chow mein + grilled chicken",serving:"1 plate",cal:1150,protein:88,carbs:129,fat:35,category:"Fast Food",servingGrams:600,estimate:true},
+    {id:"chicken-breast",name:"Home air-fried chicken breast 200g cooked",serving:"200 g cooked",cal:330,protein:62,carbs:0,fat:7,category:"Home",servingGrams:200,estimate:true},
+    {id:"smoothie",name:"Home smoothie (banana, frozen fruit, milk, 1 scoop whey)",serving:"1 smoothie",cal:450,protein:35,carbs:69,fat:8,category:"Home",servingGrams:450,estimate:true},
+    {id:"turkey-burger",name:"Turkey burger patty",serving:"1 patty",cal:275,protein:27,carbs:0,fat:19,category:"Home",servingGrams:150},
+    {id:"pomegranate",name:"Pomegranate whole",serving:"1 whole fruit",cal:230,protein:5,carbs:52,fat:3,category:"Home",servingGrams:280},
+    {id:"subway",name:"Subway half sweet onion teriyaki",serving:"1 half sandwich",cal:550,protein:35,carbs:78,fat:12,category:"Fast Food",servingGrams:300,estimate:true},
+    ...EXTRA_FOODS
   ];
   const dateKey = (date = new Date()) => {
     const y = date.getFullYear(), m = String(date.getMonth()+1).padStart(2,"0"), d = String(date.getDate()).padStart(2,"0");
     return `${y}-${m}-${d}`;
   };
-  const freshState = () => ({version:1,goals:{...DEFAULT_GOALS},foods:DEFAULT_FOODS.map(food=>({...food})),days:{}});
+  const freshState = () => ({version:1,foodCatalogVersion:2,goals:{...DEFAULT_GOALS},foods:DEFAULT_FOODS.map(food=>({...food})),days:{}});
   let state;
   try {
     const saved = localStorage.getItem(STORE_KEY);
@@ -162,7 +359,7 @@ const CoachRepLogic = Object.freeze({
     console.error("Could not load saved health data.", error);
     state = freshState();
   }
-  let activeTab = "today", selectedDate = dateKey(), selectedSplit = "Push", searchText = "", toastTimeout, timerInterval = null, timerRemaining = 0, timerDuration = 60, timerPaused = false, timerComplete = false, timerAudioContext = null;
+  let activeTab = "today", selectedDate = dateKey(), selectedSplit = "Push", searchText = "", selectedFoodCategory="All", foodSearchSubmitted="", foodSearchResults=[], foodSearchLoading=false, foodSearchError="", foodSearchController=null, foodSearchToken=0, toastTimeout, timerInterval = null, timerRemaining = 0, timerDuration = 60, timerPaused = false, timerComplete = false, timerAudioContext = null;
   let coachExercise="Pushups", coachTracker=CoachRepLogic.create("Pushups"), coachStarting=false, coachRunning=false, coachError="", coachStatus="Camera is off.", coachCue="", coachSpeak=false, coachLastSpokenCue="", coachLastSpokenAt=0, coachSetActive=false, coachStartToken=0, cameraInstance=null, poseInstance=null;
   let coachLandmarkFrames=[], coachCurrentAngle=null, coachLandmarkConfidence=null, coachGuideText="Move back · keep your whole body in frame · add more light.";
   let coachCalibrationTop=null, coachCalibrationBottom=null, coachCalibrationReady=false, coachThresholds=null;
@@ -178,6 +375,29 @@ const CoachRepLogic = Object.freeze({
     try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); return true; }
     catch (error) { console.error("Could not save health data.", error); showToast("Could not save data"); return false; }
   };
+  function migrateFoodCatalog() {
+    if(Number(state.foodCatalogVersion)>=2)return false;
+    const defaults=new Map(DEFAULT_FOODS.map(food=>[food.id,food]));
+    state.foods.forEach(food=>{
+      const source=defaults.get(food.id);
+      if(source){
+        ["serving","carbs","fat","category","servingGrams","estimate"].forEach(key=>{
+          if(food[key]===undefined&&source[key]!==undefined)food[key]=source[key];
+        });
+      }
+      if(food.servingGrams===undefined)food.servingGrams=100;
+      if(food.serving===undefined)food.serving=`${formatMacro(food.servingGrams)} g`;
+      if(food.carbs===undefined)food.carbs=0;
+      if(food.fat===undefined)food.fat=0;
+      if(food.category===undefined)food.category="Home";
+      if(food.estimate===undefined)food.estimate=false;
+    });
+    const ids=new Set(state.foods.map(food=>food.id));
+    EXTRA_FOODS.forEach(food=>{if(!ids.has(food.id)){state.foods.push({...food});ids.add(food.id);}});
+    state.foodCatalogVersion=2;
+    return true;
+  }
+  if(migrateFoodCatalog())save();
   const emptyDay = () => ({foods:[],water:0,steps:0,weight:"",workouts:{}});
   const day = (key = selectedDate, create = true) => {
     if (!state.days[key]) {
@@ -233,7 +453,7 @@ const CoachRepLogic = Object.freeze({
           if(imported.restingCal!==null)summary.push(`${Math.round(imported.restingCal).toLocaleString()} resting cal`);
           if(imported.distanceMi!==null)summary.push(`${formatMacro(imported.distanceMi)} mi`);
           if(imported.exerciseMin!==null)summary.push(`${formatMacro(imported.exerciseMin)} exercise min`);
-          if(imported.weight!==null)summary.push(`${formatMacro(imported.weight)} kg weight`);
+          if(imported.weight!==null)summary.push(`${formatMacro(imported.weight)} lb weight`);
           if(imported.water!==null)summary.push(`${formatMacro(imported.water)} bottles of water`);
         }
         showToast(`Imported from Health: ${summary.join(", ")}`);
@@ -273,7 +493,7 @@ const CoachRepLogic = Object.freeze({
       <div class="remaining-grid"><div class="remaining"><span>Calories remaining</span><strong>${Math.max(0,Math.round(g.calories-t.cal)).toLocaleString()} <small>kcal</small></strong></div><div class="remaining"><span>Protein left</span><strong>${Math.max(0,Math.round(g.protein-t.protein))} <small>g</small></strong></div></div>
       <section class="panel"><h2>Burned</h2><div class="avg-grid" style="margin:0"><div class="avg"><span>Active cal</span><strong>${activeCal===null?"—":`${Math.round(activeCal).toLocaleString()} kcal`}</strong></div><div class="avg"><span>Resting cal</span><strong>${restingCal===null?"—":`${Math.round(restingCal).toLocaleString()} kcal`}</strong></div><div class="avg"><span>Total burned</span><strong>${totalBurned===null?"—":`${Math.round(totalBurned).toLocaleString()} kcal`}</strong></div><div class="avg"><span>Distance</span><strong>${distanceMi===null?"—":`${formatMacro(distanceMi)} mi`}</strong></div><div class="avg"><span>Exercise min</span><strong>${exerciseMin===null?"—":`${formatMacro(exerciseMin)} min`}</strong></div></div><div class="summary-line"><span>Eaten vs total burned</span><strong>${Math.round(t.cal).toLocaleString()} eaten · ${totalBurned===null?"—":`${Math.round(totalBurned).toLocaleString()} burned`}</strong></div><p class="notice">${balanceText} Estimates only; burned calories are not added to your food goal.</p></section>
       <section class="panel" style="margin-top:14px"><div class="section-head"><h2>Quick add</h2><span class="subtle">${esc(selectedDate)}</span></div><div class="actions"><button class="btn primary" data-action="water">＋ 1 bottle water</button><button class="btn" data-action="steps">＋ 1,000 steps</button></div><p class="notice">${d.water} bottle${d.water===1?"":"s"} · ${(d.water*Number(g.bottleMl)).toLocaleString()} ml logged</p></section>
-      <section class="panel"><div class="section-head"><h2>Weight</h2><span class="subtle">Log for ${isToday?"today":esc(selectedDate)}</span></div><div class="row"><div class="field"><label for="weight">Weight (kg)</label><input id="weight" type="number" min="0" step="0.1" placeholder="e.g. 75.0" value="${esc(d.weight)}"></div><button class="btn primary" data-action="save-weight">Save weight</button></div></section>
+      <section class="panel"><div class="section-head"><h2>Weight</h2><span class="subtle">Log for ${isToday?"today":esc(selectedDate)}</span></div><div class="row"><div class="field"><label for="weight">Weight (lb)</label><input id="weight" type="number" min="0" step="0.1" placeholder="e.g. 254.0" value="${esc(d.weight)}"></div><button class="btn primary" data-action="save-weight">Save weight</button></div></section>
       <section class="panel"><div class="section-head"><h2>Protein streak</h2><span>⚡</span></div><div class="stat-value" style="margin:0">${streak} <small>day${streak===1?"":"s"} in a row</small></div><p class="notice">Consecutive days meeting your ${g.protein}g protein goal.</p></section>`;
   }
   function formatMacro(value) {
@@ -290,7 +510,8 @@ const CoachRepLogic = Object.freeze({
       <div class="food-preview" id="${kind}Preview">This amount: <strong id="${kind}CaloriesTotal">${formatMacro((Number(food.cal)||0)*qty)} kcal</strong> · <strong id="${kind}ProteinTotal">${formatMacro((Number(food.protein)||0)*qty)}g protein</strong> · <strong id="${kind}CarbsTotal">${formatMacro((Number(food.carbs)||0)*qty)}g carbs</strong> · <strong id="${kind}FatTotal">${formatMacro((Number(food.fat)||0)*qty)}g fat</strong></div>`;
   }
   function renderFoodDraft() {
-    return `<section class="panel"><div class="section-head"><h2>Product details</h2><span class="subtle">Barcode ${esc(foodDraft.barcode)}</span></div>${foodDraft.brand?`<p class="subtle">Brand: ${esc(foodDraft.brand)}</p>`:""}${renderFoodEditorFields(foodDraft,"draft")}${renderFoodEditorControls(foodDraft,"draft")}<div class="actions" style="margin-top:14px"><button class="btn primary" data-action="add-draft">Add to Today</button><button class="btn" data-action="save-draft-preset">Save as Preset</button><button class="btn ghost" data-action="cancel-draft">Cancel</button></div></section>`;
+    const source=foodDraft.source|| (foodDraft.barcode?`Barcode ${foodDraft.barcode}`:"Food details");
+    return `<section class="panel"><div class="section-head"><h2>Product details</h2><span class="subtle">${esc(source)}</span></div>${foodDraft.brand?`<p class="subtle">Brand: ${esc(foodDraft.brand)}</p>`:""}${renderFoodEditorFields(foodDraft,"draft")}${renderFoodEditorControls(foodDraft,"draft")}<div class="actions" style="margin-top:14px"><button class="btn primary" data-action="add-draft">Add to Today</button><button class="btn" data-action="save-draft-preset">Save as Preset</button><button class="btn ghost" data-action="cancel-draft">Cancel</button></div></section>`;
   }
   function renderManualFoodForm() {
     return `<section class="panel"><div class="section-head"><h2>Manual food</h2><span class="subtle">Enter nutrition per serving</span></div>${manualFeedback?`<div class="${manualFeedback.startsWith("Could not")||manualFeedback.startsWith("Not found")||manualFeedback.startsWith("Missing")?"scanner-error":"notice"}">${esc(manualFeedback)}</div>`:""}${renderFoodEditorFields(manualFood,"manual")}${renderFoodEditorControls(manualFood,"manual")}<label class="manual-preset-check"><input type="checkbox" id="manualSavePreset" ${manualSavePreset?"checked":""}> Save as preset when adding</label><div class="actions" style="margin-top:14px"><button class="btn primary" data-action="add-manual">Add to Today</button><button class="btn" data-action="save-manual-preset">Save as Preset</button><button class="btn ghost" data-action="cancel-manual">Cancel</button></div></section>`;
@@ -300,7 +521,17 @@ const CoachRepLogic = Object.freeze({
   }
   function renderFood() {
     const d=day(), t=totals();
-    const foods=state.foods.filter(food=>food.name.toLowerCase().includes(searchText.toLowerCase()));
+    const query=searchText.trim().toLowerCase();
+    const foods=state.foods.filter(food=>{
+      const categoryMatch=selectedFoodCategory==="All"||
+        (selectedFoodCategory==="High Protein"?Number(food.protein)>=20:food.category===selectedFoodCategory);
+      const searchMatch=!query||[food.name,food.serving,food.category,food.brand].some(value=>String(value||"").toLowerCase().includes(query));
+      return categoryMatch&&searchMatch;
+    });
+    const searchResults=foodSearchResults.map((food,index)=>`<button class="btn food-search-result" data-action="select-food-search-result" data-index="${index}"><strong>${esc(food.name)}${food.estimate?'<span class="estimate">EST.</span>':""}</strong><div class="food-meta">${food.brand?`${esc(food.brand)} · `:""}${Math.round(food.cal)} kcal · ${formatMacro(food.protein)}g protein · ${esc(food.serving||"100 g")}</div></button>`).join("");
+    const onlineSearch=foodSearchLoading?'<p class="notice">Searching Open Food Facts…</p>':
+      foodSearchError?`<div class="scanner-error" role="status">${esc(foodSearchError)}<div style="margin-top:10px"><button class="btn small" data-action="manual-from-search">Enter manually</button></div></div>`:
+      foodSearchResults.length?`<div class="food-search-results">${searchResults}</div>`:"";
     return `${header("Food","FUEL YOUR DAY")}
       <div class="food-tools"><button class="btn primary" data-action="open-barcode-scanner">▦ Scan Barcode</button><button class="btn" data-action="open-manual-food">＋ Add Manual Food</button></div>
       ${barcodeScannerOpen?renderBarcodeScanner():""}
@@ -308,7 +539,8 @@ const CoachRepLogic = Object.freeze({
       ${barcodeLookupError?`<section class="panel"><div class="scanner-error" role="alert">${esc(barcodeLookupError)}</div></section>`:""}
       ${foodDraft?renderFoodDraft():""}
       ${manualFoodOpen?renderManualFoodForm():""}
-      <section class="panel"><div class="section-head"><h2>Food presets</h2><span class="subtle">Tap to add 1 serving</span></div><input class="search" id="foodSearch" type="search" placeholder="Search foods..." value="${esc(searchText)}" aria-label="Search presets"><div class="food-grid" style="margin-top:12px">${foods.length?foods.map(food=>`<button class="food-card" data-action="add-food" data-id="${esc(food.id)}"><strong>${esc(food.name)}${food.estimate?'<span class="estimate">EST.</span>':""}</strong><div class="food-meta">${food.cal} kcal · ${food.protein}g protein${food.barcode?` · ${esc(food.barcode)}`:""}</div></button>`).join(""):'<div class="empty" style="grid-column:1/-1">No matching foods.</div>'}</div></section>
+      <section class="panel"><div class="section-head"><h2>Food search</h2><span class="subtle">Presets work offline</span></div><form id="foodSearchForm" class="food-search-form"><div class="field"><label for="foodSearch">Search presets or online foods</label><input class="search" id="foodSearch" name="query" type="search" placeholder="e.g. white rice or pepperoni pizza" value="${esc(searchText)}" aria-label="Search preset foods"></div><button class="btn primary" type="submit" ${foodSearchLoading?"disabled":""}>${foodSearchLoading?"Searching…":"Search online"}</button></form>${foodSearchSubmitted?`<div class="subtle">Open Food Facts results for “${esc(foodSearchSubmitted)}”</div>`:""}${onlineSearch}</section>
+      <section class="panel"><div class="section-head"><h2>Food presets</h2><span class="subtle">${state.foods.length} foods · tap to add 1 serving</span></div><div class="food-category-chips" aria-label="Food categories">${FOOD_CATEGORIES.map(category=>`<button class="btn small ${selectedFoodCategory===category?"active":""}" data-action="food-category" data-category="${esc(category)}" aria-pressed="${selectedFoodCategory===category}">${esc(category)}</button>`).join("")}</div><div class="food-grid">${foods.length?foods.map(food=>`<button class="food-card" data-action="add-food" data-id="${esc(food.id)}"><strong>${esc(food.name)}${food.estimate?'<span class="estimate">EST.</span>':""}</strong><div class="food-meta">${esc(food.serving||`${formatMacro(food.servingGrams||100)} g`)} · ${food.cal} kcal<br>P ${food.protein}g · C ${formatMacro(food.carbs)}g · F ${formatMacro(food.fat)}g<br>${esc(food.category||"Home")}${food.barcode?` · ${esc(food.barcode)}`:""}</div></button>`).join(""):'<div class="empty" style="grid-column:1/-1">No matching foods.</div>'}</div></section>
       <section class="panel"><div class="section-head"><h2>Today's food</h2><span class="subtle">${d.foods.length} item${d.foods.length===1?"":"s"}</span></div>
       ${d.foods.length?d.foods.map((item,index)=>`<div class="food-entry"><div class="entry-main"><strong>${esc(item.name)}${item.estimate?'<span class="estimate">EST.</span>':""}</strong><div class="subtle">${item.cal} kcal · ${item.protein}g protein per serving</div></div><div class="quantity"><button class="btn" data-action="qty" data-index="${index}" data-delta="-1" aria-label="Remove one serving">−</button><span class="count">${formatMacro(item.qty)}</span><button class="btn" data-action="qty" data-index="${index}" data-delta="1" aria-label="Add one serving">＋</button><button class="btn danger" data-action="delete-entry" data-index="${index}" aria-label="Delete food entry">×</button></div></div>`).join(""):'<div class="empty">Nothing logged yet. Tap a preset above to start.</div>'}
       <div class="summary-line"><span>Daily total</span><strong>${Math.round(t.cal).toLocaleString()} kcal · ${Math.round(t.protein)}g protein · ${formatMacro(t.carbs)}g carbs · ${formatMacro(t.fat)}g fat</strong></div></section>`;
@@ -363,13 +595,13 @@ const CoachRepLogic = Object.freeze({
     const avg=fn=>present.length?(present.reduce((sum,row)=>sum+fn(row),0)/present.length):0;
     return `${header("Progress","14-DAY LOOKBACK")}
       <section class="panel"><div class="section-head"><h2>Calories · last 14 days</h2><span class="subtle">Goal ${state.goals.calories} kcal</span></div><div class="chart" role="img" aria-label="Calories per day chart">${records.map(row=>{const value=row.t.cal;return `<div class="chart-col" title="${row.key}: ${Math.round(value)} kcal"><div class="chart-bar" style="height:${Math.max(value?2:0,Math.min(100,value/state.goals.calories*100))}%"></div><span class="chart-label">${row.key.slice(5)}</span></div>`}).join("")}</div><div class="section-head" style="margin:28px 0 10px"><h2>Weekly averages</h2><span class="subtle">Last 7 days</span></div><div class="avg-grid"><div class="avg"><span>Avg calories</span><strong>${Math.round(avg(r=>r.t.cal)).toLocaleString()} kcal</strong></div><div class="avg"><span>Avg protein</span><strong>${Math.round(avg(r=>r.t.protein))} g</strong></div><div class="avg"><span>Avg water</span><strong>${avg(r=>r.d.water).toFixed(1)} bottles</strong></div><div class="avg"><span>Avg steps</span><strong>${Math.round(avg(r=>r.d.steps)).toLocaleString()}</strong></div></div><p class="notice">Averages use ${present.length} logged day${present.length===1?"":"s"} in this period.</p></section>
-      <section class="panel"><div class="section-head"><h2>Daily log</h2><span class="subtle">Most recent first</span></div><div class="table-wrap"><table class="progress-table"><thead><tr><th>Date</th><th>Calories</th><th>Protein</th><th>Water</th><th>Steps</th><th>Active cal</th><th>Weight</th><th>Workout</th></tr></thead><tbody>${records.slice().reverse().map(row=>`<tr><td>${row.key}</td><td>${Math.round(row.t.cal)}</td><td>${Math.round(row.t.protein)}g</td><td>${row.d.water}</td><td>${Number(row.d.steps).toLocaleString()}</td><td>${row.activeCal===null?"—":Math.round(row.activeCal).toLocaleString()}</td><td>${row.d.weight?`${esc(row.d.weight)} kg`:"—"}</td><td>${row.done?"✓":"—"}</td></tr>`).join("")}</tbody></table></div></section>
+      <section class="panel"><div class="section-head"><h2>Daily log</h2><span class="subtle">Most recent first</span></div><div class="table-wrap"><table class="progress-table"><thead><tr><th>Date</th><th>Calories</th><th>Protein</th><th>Water</th><th>Steps</th><th>Active cal</th><th>Weight (lb)</th><th>Workout</th></tr></thead><tbody>${records.slice().reverse().map(row=>`<tr><td>${row.key}</td><td>${Math.round(row.t.cal)}</td><td>${Math.round(row.t.protein)}g</td><td>${row.d.water}</td><td>${Number(row.d.steps).toLocaleString()}</td><td>${row.activeCal===null?"—":Math.round(row.activeCal).toLocaleString()}</td><td>${row.d.weight?`${esc(row.d.weight)} lb`:"—"}</td><td>${row.done?"✓":"—"}</td></tr>`).join("")}</tbody></table></div></section>
       <section class="panel"><h2>Backup your data</h2><p class="subtle">Export a JSON backup or import one to restore your data.</p><div class="actions"><button class="btn primary" data-action="export">Export JSON</button><button class="btn" data-action="import">Import JSON</button></div></section>`;
   }
   function renderSettings() {
     return `${header("Settings","MAKE IT YOURS")}
       <section class="panel"><h2>Daily goals</h2><form id="goalsForm"><div class="row"><div class="field"><label for="goalCalories">Calories (kcal)</label><input id="goalCalories" name="calories" type="number" min="1" max="10000" required value="${state.goals.calories}"></div><div class="field"><label for="goalProtein">Protein (g)</label><input id="goalProtein" name="protein" type="number" min="1" max="1000" required value="${state.goals.protein}"></div></div><div class="row" style="margin-top:10px"><div class="field"><label for="goalWater">Water (bottles)</label><input id="goalWater" name="water" type="number" min="1" max="100" required value="${state.goals.water}"></div><div class="field"><label for="bottleMl">Bottle size (ml)</label><input id="bottleMl" name="bottleMl" type="number" min="1" max="10000" required value="${state.goals.bottleMl}"></div></div><div class="field" style="margin-top:10px"><label for="goalSteps">Steps</label><input id="goalSteps" name="steps" type="number" min="1" max="100000" required value="${state.goals.steps}"></div><button class="btn primary" style="margin-top:12px" type="submit">Save goals</button></form></section>
-      <section class="panel"><div class="section-head"><h2>Manage food presets</h2><span class="subtle">${state.foods.length} foods</span></div><div class="preset-list">${state.foods.map(food=>`<div class="preset-row"><div><div class="preset-title">${esc(food.name)}${food.estimate?'<span class="estimate">EST.</span>':""}</div><div class="subtle">${food.cal} kcal · ${food.protein}g protein</div></div><div class="preset-actions"><button class="btn small" data-action="edit-preset" data-id="${esc(food.id)}">Edit</button><button class="btn small danger" data-action="delete-preset" data-id="${esc(food.id)}" aria-label="Delete ${esc(food.name)}">×</button></div></div>`).join("")}</div></section>
+      <section class="panel"><div class="section-head"><h2>Manage food presets</h2><span class="subtle">${state.foods.length} foods</span></div><div class="preset-list">${state.foods.map(food=>`<div class="preset-row"><div><div class="preset-title">${esc(food.name)}${food.estimate?'<span class="estimate">EST.</span>':""}</div><div class="subtle">${esc(food.serving||`${formatMacro(food.servingGrams||100)} g`)} · ${food.cal} kcal · P ${food.protein}g · C ${formatMacro(food.carbs)}g · F ${formatMacro(food.fat)}g · ${esc(food.category||"Home")}</div></div><div class="preset-actions"><button class="btn small" data-action="edit-preset" data-id="${esc(food.id)}">Edit</button><button class="btn small danger" data-action="delete-preset" data-id="${esc(food.id)}" aria-label="Delete ${esc(food.name)}">×</button></div></div>`).join("")}</div></section>
       <section class="panel"><h2>Data controls</h2><p class="subtle">Reset only ${esc(selectedDate)} or remove all app data from this device.</p><div class="actions"><button class="btn danger" data-action="reset-day">Reset selected day</button><button class="btn danger" data-action="clear-all">Clear all data</button></div></section>
       <section class="panel"><h2>Apple Health Shortcut import</h2><p class="subtle">In Shortcuts, build and open this URL in Safari with your Health values substituted, using “Open URLs”:</p><p><code style="overflow-wrap:anywhere">https://mohank421-comet.github.io/healh-powerhouse/?steps=6535&amp;activeCal=932&amp;restingCal=1900&amp;distanceMi=3.1&amp;exerciseMin=83&amp;weight=254</code></p><p class="subtle">Supported parameters: steps, activeCal, restingCal, distanceMi, exerciseMin, weight, and water. Valid values are saved for today and removed from the address bar. Calories burned are estimates and are not added to your food goal.</p></section>
       <p class="notice">Your data stays in this browser's local storage. Once loaded, the app works offline.</p>`;
@@ -383,7 +615,7 @@ const CoachRepLogic = Object.freeze({
   function addFood(id) {
     const food=state.foods.find(item=>item.id===id);if(!food)return;
     const d=day(), existing=d.foods.find(item=>item.id===id);
-    if(existing) existing.qty++; else d.foods.push({id:food.id,name:food.name,cal:Number(food.cal),protein:Number(food.protein),carbs:Number(food.carbs)||0,fat:Number(food.fat)||0,servingGrams:Number(food.servingGrams)||0,barcode:food.barcode||"",brand:food.brand||"",estimate:!!food.estimate,qty:1});
+    if(existing) existing.qty++; else d.foods.push({id:food.id,name:food.name,cal:Number(food.cal),protein:Number(food.protein),carbs:Number(food.carbs)||0,fat:Number(food.fat)||0,servingGrams:Number(food.servingGrams)||0,serving:food.serving||`${formatMacro(food.servingGrams||100)} g`,category:food.category||"Home",barcode:food.barcode||"",brand:food.brand||"",estimate:!!food.estimate,qty:1});
     save();render();showToast(`Added ${food.name}`);
   }
   function emptyFoodEditor(barcode="") {
@@ -434,7 +666,14 @@ const CoachRepLogic = Object.freeze({
     const perServing=finiteNutrition(nutriments[`${key}_serving`]);
     if(perServing!==null)return perServing;
     const per100g=finiteNutrition(nutriments[`${key}_100g`]);
-    return per100g===null?null:per100g*servingGrams/100;
+    if(per100g!==null)return per100g*servingGrams/100;
+    if(key==="energy-kcal"){
+      const energyPerServing=finiteNutrition(nutriments.energy_serving);
+      if(energyPerServing!==null)return energyPerServing/4.184;
+      const energyPer100g=finiteNutrition(nutriments.energy_100g);
+      if(energyPer100g!==null)return energyPer100g*servingGrams/100/4.184;
+    }
+    return null;
   }
   function foodDraftFromProduct(product,barcode) {
     const nutriments=product.nutriments||{},servingGrams=servingWeightGrams(product.serving_size);
@@ -443,6 +682,17 @@ const CoachRepLogic = Object.freeze({
     if(cal===null||protein===null||carbs===null||fat===null)return null;
     const brand=String(product.brands||"").trim(),name=String(product.product_name||product.product_name_en||brand||"Scanned food").trim();
     return {barcode,name,brand,cal,protein,carbs,fat,servingGrams,qty:1};
+  }
+  function foodDraftFromSearchProduct(product) {
+    const nutriments=product.nutriments||{},servingGrams=servingWeightGrams(product.serving_size);
+    const cal=productMacro(nutriments,"energy-kcal",servingGrams),protein=productMacro(nutriments,"proteins",servingGrams);
+    if(cal===null||protein===null)return null;
+    const brand=String(product.brands||"").trim(),name=String(product.product_name||product.product_name_en||brand||"Open Food Facts product").trim();
+    const barcode=normalizeBarcode(product.code),productKey=String(product.code||`${name}-${brand}`).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,72);
+    return {id:barcode?`barcode-${barcode}`:`off-${productKey||"food"}`,barcode,name,brand,
+      cal,protein,carbs:productMacro(nutriments,"carbohydrates",servingGrams)??"",
+      fat:productMacro(nutriments,"fat",servingGrams)??"",servingGrams,serving:product.serving_size||"100 g",
+      category:"Home",source:"Open Food Facts",qty:1};
   }
   function manualValuesFromProduct(product,barcode) {
     const nutriments=product&&product.nutriments||{},servingGrams=servingWeightGrams(product&&product.serving_size);
@@ -453,12 +703,14 @@ const CoachRepLogic = Object.freeze({
   }
   function saveFoodPreset(food) {
     const barcode=normalizeBarcode(food.barcode);
-    const duplicate=barcode?state.foods.find(item=>String(item.barcode||"")===barcode):null;
-    const id=duplicate?duplicate.id:barcode?`barcode-${barcode}`:`manual-${Date.now()}-${Math.random().toString(36).slice(2,7)}`;
-    const preset={id,name:String(food.name).trim(),cal:Number(food.cal),protein:Number(food.protein),carbs:Number(food.carbs)||0,fat:Number(food.fat)||0,servingGrams:Number(food.servingGrams),barcode,brand:String(food.brand||"").trim()};
+    const duplicate=barcode?state.foods.find(item=>String(item.barcode||"")===barcode):food.id?state.foods.find(item=>item.id===food.id):null;
+    const id=duplicate?duplicate.id:barcode?`barcode-${barcode}`:food.id||`manual-${Date.now()}-${Math.random().toString(36).slice(2,7)}`;
+    const servingGrams=Number(food.servingGrams),preset={id,name:String(food.name).trim(),cal:Number(food.cal),protein:Number(food.protein),carbs:Number(food.carbs)||0,fat:Number(food.fat)||0,
+      servingGrams,serving:String(food.serving||`${formatMacro(servingGrams)} g`),category:FOOD_CATEGORIES.includes(food.category)?food.category:"Home",
+      estimate:!!food.estimate,barcode,brand:String(food.brand||"").trim()};
     if(duplicate){
       Object.assign(duplicate,preset);
-      state.foods=state.foods.filter(item=>item===duplicate||String(item.barcode||"")!==barcode);
+      if(barcode)state.foods=state.foods.filter(item=>item===duplicate||String(item.barcode||"")!==barcode);
     }else state.foods.push(preset);
     return preset;
   }
@@ -476,15 +728,48 @@ const CoachRepLogic = Object.freeze({
     return {food:{...food,name,cal,protein,carbs,fat,servingGrams,qty,barcode}};
   }
   function addFoodEditorToToday(food) {
-    const id=food.barcode?`barcode-${food.barcode}`:`manual-${Date.now()}-${Math.random().toString(36).slice(2,7)}`;
+    const id=food.barcode?`barcode-${food.barcode}`:food.id||`manual-${Date.now()}-${Math.random().toString(36).slice(2,7)}`;
     const existing=day().foods.find(item=>item.id===id||(food.barcode&&String(item.barcode||"")===food.barcode));
     if(existing)existing.qty=(Number(existing.qty)||0)+Number(food.qty);
-    else day().foods.push({id,name:food.name,cal:food.cal,protein:food.protein,carbs:food.carbs,fat:food.fat,servingGrams:food.servingGrams,barcode:food.barcode||"",brand:food.brand||"",qty:Number(food.qty)});
+    else day().foods.push({id,name:food.name,cal:food.cal,protein:food.protein,carbs:food.carbs,fat:food.fat,servingGrams:food.servingGrams,serving:food.serving||`${formatMacro(food.servingGrams)} g`,
+      barcode:food.barcode||"",brand:food.brand||"",category:food.category||"Home",estimate:!!food.estimate,qty:Number(food.qty)});
     save();
   }
   function setManualFallback(code,message,product=null) {
     manualFood=manualValuesFromProduct(product,code);manualFoodOpen=true;manualSavePreset=true;manualFeedback=message;
     foodDraft=null;barcodeLookupError="";
+  }
+  async function searchOnlineFoods(query) {
+    const search=String(query||"").trim();
+    if(!search){showToast("Enter a food to search");return;}
+    if(foodSearchController)foodSearchController.abort();
+    const controller=new AbortController(),token=++foodSearchToken;
+    foodSearchController=controller;foodSearchSubmitted=search;foodSearchResults=[];foodSearchError="";foodSearchLoading=true;
+    if(barcodeScannerOpen)closeBarcodeScanner(false);
+    render();
+    try{
+      const url=`https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(search)}&search_simple=1&action=process&json=1&page_size=20`;
+      const response=await fetch(url,{signal:controller.signal,headers:{"Accept":"application/json"}});
+      if(!response.ok)throw new Error(`Open Food Facts returned HTTP ${response.status}.`);
+      const payload=await response.json();
+      if(!payload||!Array.isArray(payload.products))throw new Error("Open Food Facts returned an unreadable response.");
+      foodSearchResults=payload.products.map(foodDraftFromSearchProduct).filter(Boolean);
+      if(!foodSearchResults.length)foodSearchError="No matching products with usable nutrition data. Enter the food manually or try another search.";
+    }catch(error){
+      if(error.name==="AbortError")return;
+      console.error("Open Food Facts search failed.",error);
+      foodSearchError=error.message&&error.message.startsWith("Open Food Facts returned HTTP")?
+        `${error.message} Online search is unavailable; check your connection or enter the food manually.`:
+        "Online search is unavailable. Check your connection, or enter the food manually.";
+    }finally{
+      if(token===foodSearchToken){
+        foodSearchLoading=false;foodSearchController=null;render();
+      }
+    }
+  }
+  function openManualFoodFromSearch() {
+    manualFood=emptyFoodEditor();manualFood.name=foodSearchSubmitted||searchText.trim();manualFoodOpen=true;
+    foodDraft=null;manualSavePreset=false;manualFeedback=foodSearchError||"";render();
   }
   function lookupBarcode(value) {
     const code=normalizeBarcode(value);
@@ -662,7 +947,7 @@ const CoachRepLogic = Object.freeze({
   function commitFoodDraft(savePreset=false) {
     const validation=validateFoodEditor(foodDraft,!savePreset);
     if(validation.error){barcodeLookupError=validation.error;render();return;}
-    const product=validation.food,duplicate=product.barcode&&state.foods.some(item=>String(item.barcode||"")===product.barcode);
+    const product=validation.food,duplicate=product.barcode?state.foods.some(item=>String(item.barcode||"")===product.barcode):product.id&&state.foods.some(item=>item.id===product.id);
     if(savePreset)saveFoodPreset(product);
     else addFoodEditorToToday(product);
     foodDraft=null;barcodeLookupError="";render();
@@ -978,6 +1263,9 @@ const CoachRepLogic = Object.freeze({
     if(action==="add-food")addFood(button.dataset.id);
     if(action==="qty"){const item=day().foods[Number(button.dataset.index)];if(!item)return;item.qty+=Number(button.dataset.delta);if(item.qty<=0)day().foods.splice(Number(button.dataset.index),1);save();render();}
     if(action==="delete-entry"){day().foods.splice(Number(button.dataset.index),1);save();render();showToast("Food removed");}
+    if(action==="food-category"){selectedFoodCategory=button.dataset.category||"All";render();}
+    if(action==="select-food-search-result"){const product=foodSearchResults[Number(button.dataset.index)];if(product){foodDraft={...product};barcodeLookupError="";manualFoodOpen=false;manualFood=null;render();}}
+    if(action==="manual-from-search")openManualFoodFromSearch();
     if(action==="open-barcode-scanner"){if(barcodeLookupController)barcodeLookupController.abort();barcodeLookupToken++;barcodeLookupLoading=false;foodDraft=null;manualFoodOpen=false;manualFood=null;manualFeedback="";startBarcodeCamera();}
     if(action==="barcode-start-camera")startBarcodeCamera();
     if(action==="barcode-stop-camera"){releaseBarcodeCamera();barcodeScannerError="";barcodeScannerStatus="Camera stopped. Enter a code or start the rear camera again.";render();}
@@ -1036,7 +1324,26 @@ const CoachRepLogic = Object.freeze({
     if(action==="import")$("#importFile").click();
     if(action==="reset-day"){if(confirm(`Reset all data for ${selectedDate}?`)){delete state.days[selectedDate];save();render();showToast("Day reset");}}
     if(action==="clear-all"){if(confirm("Clear all Health Powerhouse data, including presets and goals? This cannot be undone.")){stopTimer();timerRemaining=0;timerPaused=false;timerComplete=false;state=freshState();selectedDate=dateKey();save();render();showToast("All data cleared");}}
-    if(action==="edit-preset"){const food=state.foods.find(item=>item.id===button.dataset.id);if(!food)return;const name=prompt("Food name",food.name);if(name===null)return;const cal=prompt("Calories",String(food.cal));if(cal===null)return;const protein=prompt("Protein (g)",String(food.protein));if(protein===null)return;const n=Number(cal),p=Number(protein);if(!name.trim()||!Number.isFinite(n)||n<0||!Number.isFinite(p)||p<0){showToast("Enter a name and valid nutrition values");return;}food.name=name.trim();food.cal=n;food.protein=p;save();render();showToast("Preset updated");}
+    if(action==="edit-preset"){
+      const food=state.foods.find(item=>item.id===button.dataset.id);if(!food)return;
+      const name=prompt("Food name",food.name);if(name===null)return;
+      const cal=prompt("Calories (kcal)",String(food.cal));if(cal===null)return;
+      const protein=prompt("Protein (g)",String(food.protein));if(protein===null)return;
+      const carbs=prompt("Carbohydrates (g)",String(food.carbs||0));if(carbs===null)return;
+      const fat=prompt("Fat (g)",String(food.fat||0));if(fat===null)return;
+      const serving=prompt("Serving description",food.serving||`${formatMacro(food.servingGrams||100)} g`);if(serving===null)return;
+      const servingGrams=prompt("Serving size (g)",String(food.servingGrams||100));if(servingGrams===null)return;
+      const categoryOptions=FOOD_CATEGORIES.filter(value=>value!=="All"&&value!=="High Protein").join(", ");
+      const category=prompt(`Category (${categoryOptions})`,food.category||"Home");if(category===null)return;
+      const estimate=prompt("Mark nutrition as estimated? (yes/no)",food.estimate?"yes":"no");if(estimate===null)return;
+      const values=[cal,protein,carbs,fat,servingGrams].map(finiteNutrition);
+      if(!name.trim()||!serving.trim()||values.some(value=>value===null)||!FOOD_CATEGORIES.includes(category)||category==="All"||category==="High Protein"||!["yes","no"].includes(estimate.trim().toLowerCase())){
+        showToast("Enter a name, valid nutrition, serving, category, and yes/no estimate value");return;
+      }
+      [food.cal,food.protein,food.carbs,food.fat,food.servingGrams]=values;
+      food.name=name.trim();food.serving=serving.trim();food.category=category;food.estimate=estimate.trim().toLowerCase()==="yes";
+      save();render();showToast("Preset updated");
+    }
     if(action==="delete-preset"){const food=state.foods.find(item=>item.id===button.dataset.id);if(food&&confirm(`Delete preset "${food.name}"? Existing food logs will remain.`)){state.foods=state.foods.filter(item=>item.id!==food.id);save();render();showToast("Preset deleted");}}
   });
   $("#main").addEventListener("change",event=>{
@@ -1053,18 +1360,25 @@ const CoachRepLogic = Object.freeze({
   $("#main").addEventListener("input",event=>{
     const target=event.target;
     if(target.matches("[data-food-editor]"))updateFoodEditorFromInput(target);
-    if(target.id==="foodSearch"){if(barcodeScannerOpen)closeBarcodeScanner(false);const position=target.selectionStart;searchText=target.value;render();const field=$("#foodSearch");field.focus();field.setSelectionRange(position,position);}
+    if(target.id==="foodSearch"){
+      if(barcodeScannerOpen)closeBarcodeScanner(false);
+      const position=target.selectionStart;searchText=target.value;
+      if(foodSearchController){foodSearchController.abort();foodSearchController=null;foodSearchToken++;foodSearchLoading=false;}
+      if(foodSearchSubmitted&&searchText.trim()!==foodSearchSubmitted){foodSearchSubmitted="";foodSearchResults=[];foodSearchError="";}
+      render();const field=$("#foodSearch");field.focus();field.setSelectionRange(position,position);
+    }
   });
   $("#nav").addEventListener("click",event=>{const button=event.target.closest("[data-tab]");if(!button)return;if(activeTab==="camera")stopCoachCamera(false);if(barcodeScannerOpen)closeBarcodeScanner(false);activeTab=button.dataset.tab;render();});
   $("#main").addEventListener("submit",event=>{
     event.preventDefault();const form=event.target;
     if(form.id==="barcodeLookupForm"){const data=new FormData(form);lookupBarcode(data.get("barcode"));}
+    if(form.id==="foodSearchForm"){const data=new FormData(form);searchOnlineFoods(data.get("query"));}
     if(form.id==="goalsForm"){const data=new FormData(form);state.goals={calories:Number(data.get("calories")),protein:Number(data.get("protein")),water:Number(data.get("water")),bottleMl:Number(data.get("bottleMl")),steps:Number(data.get("steps"))};save();render();showToast("Goals updated");}
   });
   $("#main").addEventListener("change",event=>{if(event.target.id==="manualSavePreset")manualSavePreset=event.target.checked;});
   $("#importFile").addEventListener("change",async event=>{
     const file=event.target.files[0];if(!file)return;
-    try{const imported=JSON.parse(await file.text());if(!imported||imported.version!==1||!imported.goals||!Array.isArray(imported.foods)||!imported.days||typeof imported.days!=="object")throw new Error("This file is not a valid Health Powerhouse backup.");state=imported;save();render();showToast("Backup imported");}
+    try{const imported=JSON.parse(await file.text());if(!imported||imported.version!==1||!imported.goals||!Array.isArray(imported.foods)||!imported.days||typeof imported.days!=="object")throw new Error("This file is not a valid Health Powerhouse backup.");state=imported;migrateFoodCatalog();save();render();showToast("Backup imported");}
     catch(error){console.error("Could not import backup.",error);alert(`Import failed: ${error.message}`);}
     finally{event.target.value="";}
   });
