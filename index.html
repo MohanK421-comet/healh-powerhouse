@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101411">
+<title>Health Powerhouse</title>
+<style>
+:root{color-scheme:dark;--bg:#101411;--panel:#191f1b;--panel2:#202923;--text:#f2f5f2;--muted:#9ca99f;--line:#303b33;--green:#b7f36b;--lime:#d9ff9d;--orange:#ffba69;--blue:#76d8e8;--red:#ff8585;--radius:20px;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#26352a 0,transparent 45%),var(--bg);color:var(--text);min-height:100vh}button,input,select{font:inherit}button{color:inherit;cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--green);outline-offset:2px}.app{max-width:900px;margin:auto;padding:22px 18px calc(100px + env(safe-area-inset-bottom))}.topbar{display:flex;justify-content:space-between;align-items:center;margin:2px 2px 22px}.brand{display:flex;align-items:center;gap:10px;font-weight:850;letter-spacing:-.04em;font-size:19px}.brand-mark{height:34px;width:34px;display:grid;place-items:center;background:var(--green);color:#142010;border-radius:12px;font-size:20px}.date-label{color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}.page-title{font-size:32px;line-height:1.1;letter-spacing:-.045em;margin:5px 0 20px}.date-control{margin:-4px 0 18px}.date-control input{max-width:190px}.panel{background:linear-gradient(145deg,rgba(255,255,255,.035),transparent 65%),var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:14px}.panel h2,.panel h3{margin:0 0 12px;letter-spacing:-.025em}.panel h2{font-size:18px}.subtle{color:var(--muted);font-size:13px}.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:var(--panel2);border:1px solid var(--line);border-radius:17px;padding:15px 14px;min-width:0}.stat-head{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px;font-weight:750}.stat-icon{font-size:17px}.stat-value{font-size:25px;font-weight:850;letter-spacing:-.045em;margin:13px 0 8px}.stat-value small{font-size:13px;color:var(--muted);letter-spacing:0;font-weight:650}.track{height:7px;background:#354038;border-radius:9px;overflow:hidden}.fill{height:100%;border-radius:inherit;background:var(--green);transition:width .25s}.fill.protein{background:var(--orange)}.fill.water{background:var(--blue)}.fill.steps{background:#c5a1ff}.stat-foot{font-size:11px;color:var(--muted);margin-top:7px}.remaining-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:11px}.remaining{background:#1c241d;border:1px solid #334231;border-radius:15px;padding:13px}.remaining span{display:block;color:var(--muted);font-size:12px}.remaining strong{display:block;font-size:22px;letter-spacing:-.04em;margin-top:4px}.actions{display:flex;gap:9px;flex-wrap:wrap}.btn{border:1px solid var(--line);border-radius:13px;background:var(--panel2);padding:11px 14px;min-height:46px;font-weight:750}.btn.primary{background:var(--green);color:#13200f;border-color:var(--green)}.btn.ghost{background:transparent}.btn.danger{color:var(--red)}.btn.small{padding:7px 10px;min-height:38px;font-size:13px}.btn:disabled{opacity:.45;cursor:not-allowed}.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.field{display:flex;flex-direction:column;gap:6px;flex:1;min-width:120px}.field label{font-size:12px;color:var(--muted);font-weight:700}.field input,.field select,.search{width:100%;height:46px;border:1px solid var(--line);background:#111713;border-radius:12px;padding:0 12px;color:var(--text)}input[type=number]{appearance:textfield}.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.section-head h2{margin:0}.food-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.food-card{width:100%;text-align:left;border:1px solid var(--line);background:var(--panel2);border-radius:15px;padding:13px;min-height:92px}.food-card:hover{border-color:#799d5a}.food-card strong{display:block;font-size:14px;line-height:1.3}.food-meta{color:var(--muted);font-size:12px;margin-top:6px}.estimate{color:var(--orange);font-size:10px;font-weight:800;letter-spacing:.04em;margin-left:4px}.food-entry{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:12px 0}.food-entry:last-child{border-bottom:0;padding-bottom:0}.entry-main{min-width:0}.entry-main strong{font-size:14px}.entry-main .subtle{font-size:12px;margin-top:3px}.quantity{display:flex;align-items:center;gap:7px;white-space:nowrap}.quantity .btn{min-height:34px;padding:4px 10px;border-radius:10px}.quantity .count{min-width:20px;text-align:center;font-weight:800}.summary-line{display:flex;justify-content:space-between;margin:12px 0 0;font-size:13px;color:var(--muted)}.summary-line strong{color:var(--text)}.split-select{display:flex;gap:8px;margin-bottom:13px}.split-select button{flex:1}.split-select .active{border-color:var(--green);color:var(--green);background:#263321}.exercise{padding:13px 0;border-bottom:1px solid var(--line)}.exercise:last-child{border-bottom:0;padding-bottom:0}.exercise-top{display:flex;justify-content:space-between;gap:10px;align-items:start}.exercise-name{font-weight:800;font-size:15px}.tip{color:var(--muted);font-size:11px;margin-top:4px}.check{width:24px;height:24px;accent-color:var(--green)}.exercise-inputs{display:flex;gap:8px;align-items:end;margin-top:11px}.exercise-inputs .field{min-width:66px;max-width:90px}.exercise-inputs input{height:40px}.timer-face{text-align:center;font-size:58px;font-weight:850;letter-spacing:-.06em;margin:7px 0 14px;font-variant-numeric:tabular-nums}.timer-buttons{justify-content:center}.timer-buttons .active{border-color:var(--green);color:var(--green)}.camera-button{width:100%;margin-top:12px}.table-wrap{overflow-x:auto}.progress-table{width:100%;border-collapse:collapse;min-width:660px;font-size:12px}.progress-table th,.progress-table td{text-align:right;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}.progress-table th{color:var(--muted);font-size:11px}.progress-table th:first-child,.progress-table td:first-child{text-align:left}.chart{display:flex;align-items:end;gap:5px;height:115px;margin:14px 0 4px;padding:0 2px;border-bottom:1px solid var(--line)}.chart-col{flex:1;display:flex;align-items:end;justify-content:center;height:100%;position:relative}.chart-bar{width:min(24px,75%);min-height:2px;background:linear-gradient(0deg,#719c43,var(--green));border-radius:5px 5px 0 0}.chart-label{position:absolute;bottom:-20px;color:var(--muted);font-size:9px}.avg-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:25px}.avg{padding:11px;background:var(--panel2);border-radius:12px}.avg span{display:block;color:var(--muted);font-size:11px}.avg strong{font-size:16px;display:block;margin-top:4px}.preset-list{display:grid;gap:8px}.preset-row{padding:11px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;align-items:center}.preset-row:last-child{border:0}.preset-title{font-size:13px;font-weight:750}.preset-actions{display:flex;gap:6px}.hidden{display:none!important}.empty{text-align:center;color:var(--muted);padding:20px 0;font-size:13px}.toast{position:fixed;z-index:5;bottom:calc(82px + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,12px);opacity:0;pointer-events:none;background:var(--green);color:#172110;font-weight:800;padding:12px 16px;border-radius:12px;transition:.2s}.toast.show{opacity:1;transform:translate(-50%,0)}.bottom-nav{position:fixed;z-index:4;bottom:0;left:0;right:0;background:rgba(16,20,17,.94);backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:8px 5px calc(8px + env(safe-area-inset-bottom));display:flex;justify-content:center}.nav-inner{width:min(900px,100%);display:flex;justify-content:space-around}.nav-btn{border:0;background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 9px;min-width:58px;min-height:52px;font-size:10px;font-weight:750}.nav-btn span:first-child{font-size:19px}.nav-btn.active{color:var(--green)}.nav-btn.active span:first-child{filter:drop-shadow(0 0 6px #b7f36b55)}.notice{font-size:12px;color:var(--muted);margin-top:8px}.file-input{display:none}
+@media(min-width:620px){.app{padding-top:30px}.stats-grid{grid-template-columns:repeat(4,1fr)}.stat{padding:17px}.food-grid{grid-template-columns:repeat(3,1fr)}.avg-grid{grid-template-columns:repeat(4,1fr)}.page-title{font-size:38px}.split-select{max-width:430px}.remaining strong{font-size:25px}}
+@media(max-width:380px){.app{padding-left:12px;padding-right:12px}.panel{padding:14px}.nav-btn{padding-left:5px;padding-right:5px}.food-grid{grid-template-columns:1fr}.page-title{font-size:28px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar"><div class="brand"><span class="brand-mark">✳</span> POWERHOUSE</div><div class="date-label" id="todayLabel"></div></header>
+  <main id="main"></main>
+</div>
+<nav class="bottom-nav" aria-label="Main navigation"><div class="nav-inner" id="nav"></div></nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input id="importFile" class="file-input" type="file" accept="application/json,.json">
+<script>
+(() => {
+  "use strict";
+  const STORE_KEY = "health-powerhouse-v1";
+  const DEFAULT_GOALS = { calories: 1900, protein: 180, water: 4, bottleMl: 750, steps: 6000 };
+  const NAV = [
+    ["today", "Today", "◉"], ["food", "Food", "◒"], ["workout", "Workout", "↗"],
+    ["progress", "Progress", "▥"], ["settings", "Settings", "⚙"]
+  ];
+  const EXERCISES = {
+    Push: [
+      ["Knee pushups", "Keep your body in a straight line; lower with control."],
+      ["Lateral raises", "Use a soft elbow bend and lift only to shoulder height."],
+      ["Dumbbell shoulder press", "Brace your core and avoid arching your lower back."],
+      ["Overhead tricep extension", "Keep elbows pointed forward and close to your head."]
+    ],
+    Pull: [
+      ["Dumbbell rows", "Keep your back flat and pull your elbow toward your hip."],
+      ["Dumbbell curls", "Keep elbows by your sides; lower slowly."],
+      ["Hammer curls", "Keep palms facing in and avoid swinging."],
+      ["Shrugs", "Lift shoulders straight up; pause, then lower fully."]
+    ],
+    Legs: [
+      ["Goblet squats", "Keep your chest tall and knees tracking over your toes."],
+      ["Lunges", "Take a stable step and keep your front knee aligned."],
+      ["Romanian deadlifts", "Push hips back with a neutral spine and soft knees."],
+      ["Calf raises", "Use a full range of motion and pause at the top."]
+    ]
+  };
+  const DEFAULT_FOODS = [
+    {id:"eggs",name:"3 eggs",cal:210,protein:18},
+    {id:"cereal",name:"Protein cereal bowl (2 scoops + milk)",cal:300,protein:24,estimate:true},
+    {id:"panda-teriyaki",name:"Panda half rice/half chow mein + double teriyaki",cal:1150,protein:85,estimate:true},
+    {id:"panda-chicken",name:"Panda half rice/half chow mein + grilled chicken",cal:1150,protein:88,estimate:true},
+    {id:"chicken-breast",name:"Home air-fried chicken breast 200g cooked",cal:330,protein:62,estimate:true},
+    {id:"smoothie",name:"Home smoothie (banana, frozen fruit, milk, 1 scoop whey)",cal:450,protein:35,estimate:true},
+    {id:"turkey-burger",name:"Turkey burger patty",cal:275,protein:27},
+    {id:"pomegranate",name:"Pomegranate whole",cal:230,protein:5},
+    {id:"subway",name:"Subway half sweet onion teriyaki",cal:550,protein:35,estimate:true}
+  ];
+  const dateKey = (date = new Date()) => {
+    const y = date.getFullYear(), m = String(date.getMonth()+1).padStart(2,"0"), d = String(date.getDate()).padStart(2,"0");
+    return `${y}-${m}-${d}`;
+  };
+  const freshState = () => ({version:1,goals:{...DEFAULT_GOALS},foods:DEFAULT_FOODS.map(food=>({...food})),days:{}});
+  let state;
+  try {
+    const saved = localStorage.getItem(STORE_KEY);
+    state = saved ? JSON.parse(saved) : freshState();
+    if (!state || state.version !== 1 || !state.goals || !Array.isArray(state.foods) || !state.days) state = freshState();
+  } catch (error) {
+    console.error("Could not load saved health data.", error);
+    state = freshState();
+  }
+  let activeTab = "today", selectedDate = dateKey(), selectedSplit = "Push", searchText = "", toastTimeout, timerInterval = null, timerRemaining = 0, timerDuration = 60, timerPaused = false;
+  const $ = selector => document.querySelector(selector);
+  const esc = value => String(value).replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+  const save = () => {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+    catch (error) { console.error("Could not save health data.", error); showToast("Could not save data"); }
+  };
+  const emptyDay = () => ({foods:[],water:0,steps:0,weight:"",workouts:{}});
+  const day = (key = selectedDate, create = true) => {
+    if (!state.days[key]) {
+      if (!create) return emptyDay();
+      state.days[key] = emptyDay();
+    }
+    const value = state.days[key];
+    value.foods = Array.isArray(value.foods) ? value.foods : [];
+    value.workouts = value.workouts && typeof value.workouts === "object" ? value.workouts : {};
+    return value;
+  };
+  const totals = (key = selectedDate) => day(key, false).foods.reduce((result,item) => {
+    result.cal += (Number(item.cal)||0) * (Number(item.qty)||0);
+    result.protein += (Number(item.protein)||0) * (Number(item.qty)||0);
+    return result;
+  }, {cal:0,protein:0});
+  function showToast(text) {
+    const el = $("#toast"); el.textContent = text; el.classList.add("show");
+    clearTimeout(toastTimeout); toastTimeout = setTimeout(()=>el.classList.remove("show"),1800);
+  }
+  const isToday = selectedDate === dateKey();
+  function header(title, subtitle) {
+    return `<div class="date-label">${esc(subtitle)}</div><h1 class="page-title">${esc(title)}</h1>`;
+  }
+  function renderNav() {
+    $("#nav").innerHTML = NAV.map(([id,label,icon])=>`<button class="nav-btn ${id===activeTab?"active":""}" data-tab="${id}" aria-label="${label}" ${id===activeTab?'aria-current="page"':""}><span>${icon}</span><span>${label}</span></button>`).join("");
+  }
+  function renderToday() {
+    const d = day(), t = totals(), g = state.goals;
+    const stats = [
+      ["Calories","🔥",t.cal,g.calories,"kcal","cal"],["Protein","✦",t.protein,g.protein,"g","protein"],
+      ["Water","💧",d.water,g.water,"bottles","water"],["Steps","👟",d.steps,g.steps,"steps","steps"]
+    ];
+    let streak=0, cursor=new Date(`${selectedDate}T12:00:00`);
+    while (true) {
+      const key=dateKey(cursor);
+      if (totals(key).protein < g.protein) break;
+      streak++; cursor.setDate(cursor.getDate()-1);
+    }
+    return `${header("Today","YOUR DAILY DASHBOARD")}
+      <div class="date-control"><div class="field"><label for="selectedDate">Choose date</label><input type="date" id="selectedDate" value="${esc(selectedDate)}"></div></div>
+      <section class="stats-grid">${stats.map(([label,icon,value,goal,unit,type])=>`<div class="stat"><div class="stat-head"><span>${label}</span><span class="stat-icon">${icon}</span></div><div class="stat-value">${Math.round(value).toLocaleString()} <small>/ ${Number(goal).toLocaleString()} ${unit}</small></div><div class="track"><div class="fill ${type}" style="width:${Math.min(100,Math.max(0,value/goal*100))}%"></div></div><div class="stat-foot">${Math.max(0,Math.ceil(goal-value)).toLocaleString()} ${unit} to goal</div></div>`).join("")}</section>
+      <div class="remaining-grid"><div class="remaining"><span>Calories remaining</span><strong>${Math.max(0,Math.round(g.calories-t.cal)).toLocaleString()} <small>kcal</small></strong></div><div class="remaining"><span>Protein left</span><strong>${Math.max(0,Math.round(g.protein-t.protein))} <small>g</small></strong></div></div>
+      <section class="panel" style="margin-top:14px"><div class="section-head"><h2>Quick add</h2><span class="subtle">${esc(selectedDate)}</span></div><div class="actions"><button class="btn primary" data-action="water">＋ 1 bottle water</button><button class="btn" data-action="steps">＋ 1,000 steps</button></div><p class="notice">${d.water} bottle${d.water===1?"":"s"} · ${(d.water*Number(g.bottleMl)).toLocaleString()} ml logged</p></section>
+      <section class="panel"><div class="section-head"><h2>Weight</h2><span class="subtle">Log for ${isToday?"today":esc(selectedDate)}</span></div><div class="row"><div class="field"><label for="weight">Weight (kg)</label><input id="weight" type="number" min="0" step="0.1" placeholder="e.g. 75.0" value="${esc(d.weight)}"></div><button class="btn primary" data-action="save-weight">Save weight</button></div></section>
+      <section class="panel"><div class="section-head"><h2>Protein streak</h2><span>⚡</span></div><div class="stat-value" style="margin:0">${streak} <small>day${streak===1?"":"s"} in a row</small></div><p class="notice">Consecutive days meeting your ${g.protein}g protein goal.</p></section>`;
+  }
+  function renderFood() {
+    const d=day(), t=totals();
+    const foods=state.foods.filter(food=>food.name.toLowerCase().includes(searchText.toLowerCase()));
+    return `${header("Food","FUEL YOUR DAY")}
+      <section class="panel"><div class="section-head"><h2>Food presets</h2><span class="subtle">Tap to add 1 serving</span></div><input class="search" id="foodSearch" type="search" placeholder="Search foods..." value="${esc(searchText)}" aria-label="Search presets"><div class="food-grid" style="margin-top:12px">${foods.length?foods.map(food=>`<button class="food-card" data-action="add-food" data-id="${esc(food.id)}"><strong>${esc(food.name)}${food.estimate?'<span class="estimate">EST.</span>':""}</strong><div class="food-meta">${food.cal} kcal · ${food.protein}g protein</div></button>`).join(""):'<div class="empty" style="grid-column:1/-1">No matching foods.</div>'}</div></section>
+      <section class="panel"><div class="section-head"><h2>Today's food</h2><span class="subtle">${d.foods.length} item${d.foods.length===1?"":"s"}</span></div>
+      ${d.foods.length?d.foods.map((item,index)=>`<div class="food-entry"><div class="entry-main"><strong>${esc(item.name)}${item.estimate?'<span class="estimate">EST.</span>':""}</strong><div class="subtle">${item.cal} kcal · ${item.protein}g protein per serving</div></div><div class="quantity"><button class="btn" data-action="qty" data-index="${index}" data-delta="-1" aria-label="Remove one serving">−</button><span class="count">${item.qty}</span><button class="btn" data-action="qty" data-index="${index}" data-delta="1" aria-label="Add one serving">＋</button><button class="btn danger" data-action="delete-entry" data-index="${index}" aria-label="Delete food entry">×</button></div></div>`).join(""):'<div class="empty">Nothing logged yet. Tap a preset above to start.</div>'}
+      <div class="summary-line"><span>Daily total</span><strong>${Math.round(t.cal).toLocaleString()} kcal · ${Math.round(t.protein)}g protein</strong></div></section>
+      <section class="panel"><h2>Add a custom food</h2><form id="customFoodForm"><div class="field" style="margin-bottom:10px"><label for="customName">Food name</label><input id="customName" name="name" required maxlength="80" placeholder="e.g. Greek yogurt"></div><div class="row"><div class="field"><label for="customCal">Calories</label><input id="customCal" name="cal" type="number" min="0" max="10000" step="1" required></div><div class="field"><label for="customProtein">Protein (g)</label><input id="customProtein" name="protein" type="number" min="0" max="1000" step="1" required></div></div><button class="btn primary" style="margin-top:12px" type="submit">Save as preset</button></form></section>`;
+  }
+  function renderWorkout() {
+    const workout=day().workouts[selectedSplit]||{};
+    return `${header("Workout","TRAIN AT HOME · 20 LB DUMBBELLS")}
+      <div class="split-select">${Object.keys(EXERCISES).map(split=>`<button class="btn ${selectedSplit===split?"active":""}" data-action="split" data-split="${split}">${split}</button>`).join("")}</div>
+      <section class="panel"><div class="section-head"><h2>${selectedSplit} day</h2><span class="subtle">${esc(selectedDate)}</span></div>
+      ${EXERCISES[selectedSplit].map(([name,tip],index)=>{const entry=workout[index]||{};return `<div class="exercise"><div class="exercise-top"><div><div class="exercise-name">${name}</div><div class="tip">${tip}</div></div><input type="checkbox" class="check" data-workout-done="${index}" aria-label="Mark ${name} done" ${entry.done?"checked":""}></div><div class="exercise-inputs"><div class="field"><label for="sets-${index}">Sets</label><input id="sets-${index}" type="number" min="0" max="99" value="${entry.sets||""}" placeholder="3" data-workout-field="sets" data-index="${index}"></div><span style="padding:0 0 10px;color:var(--muted)">×</span><div class="field"><label for="reps-${index}">Reps</label><input id="reps-${index}" type="number" min="0" max="999" value="${entry.reps||""}" placeholder="10" data-workout-field="reps" data-index="${index}"></div></div></div>`}).join("")}
+      <p class="notice">Workout logs are saved automatically by date.</p></section>
+      <section class="panel"><div class="section-head"><h2>Rest timer</h2><span class="subtle">Beep + vibrate when done</span></div><div class="timer-face" id="timerFace">01:00</div><div class="actions timer-buttons">${[60,90,120].map(seconds=>`<button class="btn ${timerDuration===seconds?"active":""}" data-action="duration" data-seconds="${seconds}">${seconds} sec</button>`).join("")}</div><div class="actions timer-buttons" style="margin-top:10px"><button class="btn primary" data-action="timer-toggle">${timerInterval?"Pause":timerPaused?"Resume":"Start"}</button><button class="btn" data-action="timer-reset">Reset</button></div></section>
+      <button class="btn ghost camera-button" disabled>Camera Coach — coming soon</button>`;
+  }
+  function renderProgress() {
+    const keys=Array.from({length:14},(_,i)=>{const d=new Date();d.setDate(d.getDate()-(13-i));return dateKey(d);});
+    const records=keys.map(key=>{const d=day(key,false),t=totals(key);const done=Object.values(d.workouts).some(workout=>Object.values(workout||{}).some(ex=>ex&&ex.done));return {key,d,t,done};});
+    const week=records.slice(-7);
+    const present=week.filter(row=>(
+      row.t.cal||row.t.protein||row.d.water||row.d.steps||row.d.weight||row.done
+    ));
+    const avg=fn=>present.length?(present.reduce((sum,row)=>sum+fn(row),0)/present.length):0;
+    return `${header("Progress","14-DAY LOOKBACK")}
+      <section class="panel"><div class="section-head"><h2>Calories · last 14 days</h2><span class="subtle">Goal ${state.goals.calories} kcal</span></div><div class="chart" role="img" aria-label="Calories per day chart">${records.map(row=>{const value=row.t.cal;return `<div class="chart-col" title="${row.key}: ${Math.round(value)} kcal"><div class="chart-bar" style="height:${Math.max(value?2:0,Math.min(100,value/state.goals.calories*100))}%"></div><span class="chart-label">${row.key.slice(5)}</span></div>`}).join("")}</div><div class="section-head" style="margin:28px 0 10px"><h2>Weekly averages</h2><span class="subtle">Last 7 days</span></div><div class="avg-grid"><div class="avg"><span>Avg calories</span><strong>${Math.round(avg(r=>r.t.cal)).toLocaleString()} kcal</strong></div><div class="avg"><span>Avg protein</span><strong>${Math.round(avg(r=>r.t.protein))} g</strong></div><div class="avg"><span>Avg water</span><strong>${avg(r=>r.d.water).toFixed(1)} bottles</strong></div><div class="avg"><span>Avg steps</span><strong>${Math.round(avg(r=>r.d.steps)).toLocaleString()}</strong></div></div><p class="notice">Averages use ${present.length} logged day${present.length===1?"":"s"} in this period.</p></section>
+      <section class="panel"><div class="section-head"><h2>Daily log</h2><span class="subtle">Most recent first</span></div><div class="table-wrap"><table class="progress-table"><thead><tr><th>Date</th><th>Calories</th><th>Protein</th><th>Water</th><th>Steps</th><th>Weight</th><th>Workout</th></tr></thead><tbody>${records.slice().reverse().map(row=>`<tr><td>${row.key}</td><td>${Math.round(row.t.cal)}</td><td>${Math.round(row.t.protein)}g</td><td>${row.d.water}</td><td>${Number(row.d.steps).toLocaleString()}</td><td>${row.d.weight?`${esc(row.d.weight)} kg`:"—"}</td><td>${row.done?"✓":"—"}</td></tr>`).join("")}</tbody></table></div></section>
+      <section class="panel"><h2>Backup your data</h2><p class="subtle">Export a JSON backup or import one to restore your data.</p><div class="actions"><button class="btn primary" data-action="export">Export JSON</button><button class="btn" data-action="import">Import JSON</button></div></section>`;
+  }
+  function renderSettings() {
+    return `${header("Settings","MAKE IT YOURS")}
+      <section class="panel"><h2>Daily goals</h2><form id="goalsForm"><div class="row"><div class="field"><label for="goalCalories">Calories (kcal)</label><input id="goalCalories" name="calories" type="number" min="1" max="10000" required value="${state.goals.calories}"></div><div class="field"><label for="goalProtein">Protein (g)</label><input id="goalProtein" name="protein" type="number" min="1" max="1000" required value="${state.goals.protein}"></div></div><div class="row" style="margin-top:10px"><div class="field"><label for="goalWater">Water (bottles)</label><input id="goalWater" name="water" type="number" min="1" max="100" required value="${state.goals.water}"></div><div class="field"><label for="bottleMl">Bottle size (ml)</label><input id="bottleMl" name="bottleMl" type="number" min="1" max="10000" required value="${state.goals.bottleMl}"></div></div><div class="field" style="margin-top:10px"><label for="goalSteps">Steps</label><input id="goalSteps" name="steps" type="number" min="1" max="100000" required value="${state.goals.steps}"></div><button class="btn primary" style="margin-top:12px" type="submit">Save goals</button></form></section>
+      <section class="panel"><div class="section-head"><h2>Manage food presets</h2><span class="subtle">${state.foods.length} foods</span></div><div class="preset-list">${state.foods.map(food=>`<div class="preset-row"><div><div class="preset-title">${esc(food.name)}${food.estimate?'<span class="estimate">EST.</span>':""}</div><div class="subtle">${food.cal} kcal · ${food.protein}g protein</div></div><div class="preset-actions"><button class="btn small" data-action="edit-preset" data-id="${esc(food.id)}">Edit</button><button class="btn small danger" data-action="delete-preset" data-id="${esc(food.id)}" aria-label="Delete ${esc(food.name)}">×</button></div></div>`).join("")}</div></section>
+      <section class="panel"><h2>Data controls</h2><p class="subtle">Reset only ${esc(selectedDate)} or remove all app data from this device.</p><div class="actions"><button class="btn danger" data-action="reset-day">Reset selected day</button><button class="btn danger" data-action="clear-all">Clear all data</button></div></section>
+      <p class="notice">Your data stays in this browser's local storage. Once loaded, the app works offline.</p>`;
+  }
+  function render() {
+    renderNav(); $("#todayLabel").textContent=new Intl.DateTimeFormat(undefined,{weekday:"short",month:"short",day:"numeric"}).format(new Date());
+    const views={today:renderToday,food:renderFood,workout:renderWorkout,progress:renderProgress,settings:renderSettings};
+    $("#main").innerHTML=views[activeTab]();
+    if(activeTab==="workout") updateTimerDisplay();
+  }
+  function addFood(id) {
+    const food=state.foods.find(item=>item.id===id);if(!food)return;
+    const d=day(), existing=d.foods.find(item=>item.id===id);
+    if(existing) existing.qty++; else d.foods.push({id:food.id,name:food.name,cal:Number(food.cal),protein:Number(food.protein),estimate:!!food.estimate,qty:1});
+    save();render();showToast(`Added ${food.name}`);
+  }
+  function getWorkoutEntry(index) {
+    const d=day();d.workouts[selectedSplit]=d.workouts[selectedSplit]||{};d.workouts[selectedSplit][index]=d.workouts[selectedSplit][index]||{};
+    return d.workouts[selectedSplit][index];
+  }
+  function updateTimerDisplay() {
+    const face=$("#timerFace");if(!face)return;
+    const seconds=timerRemaining||timerDuration;face.textContent=`${String(Math.floor(seconds/60)).padStart(2,"0")}:${String(seconds%60).padStart(2,"0")}`;
+  }
+  function stopTimer() { if(timerInterval){clearInterval(timerInterval);timerInterval=null;} }
+  function startTimer() {
+    stopTimer();if(timerRemaining<=0)timerRemaining=timerDuration;timerPaused=false;
+    timerInterval=setInterval(()=>{
+      timerRemaining=Math.max(0,timerRemaining-1);updateTimerDisplay();
+      if(timerRemaining===0){stopTimer();timerPaused=false;try{if("vibrate" in navigator)navigator.vibrate([250,120,250]);const AudioCtx=window.AudioContext||window.webkitAudioContext;if(AudioCtx){const context=new AudioCtx(),osc=context.createOscillator(),gain=context.createGain();osc.connect(gain);gain.connect(context.destination);osc.frequency.value=880;gain.gain.value=.15;osc.start();osc.stop(context.currentTime+.45);}}catch(error){console.warn("Timer alert unavailable.",error);}render();showToast("Rest complete!");}
+      else {const button=$('[data-action="timer-toggle"]');if(button)button.textContent="Pause";}
+    },1000);
+    render();
+  }
+  $("#main").addEventListener("click",event=>{
+    const button=event.target.closest("button[data-action]");if(!button)return;
+    const action=button.dataset.action;
+    if(action==="water"){day().water++;save();render();showToast("Water added");}
+    if(action==="steps"){day().steps+=1000;save();render();showToast("1,000 steps added");}
+    if(action==="save-weight"){const input=$("#weight");day().weight=input.value;save();render();showToast("Weight saved");}
+    if(action==="add-food")addFood(button.dataset.id);
+    if(action==="qty"){const item=day().foods[Number(button.dataset.index)];if(!item)return;item.qty+=Number(button.dataset.delta);if(item.qty<=0)day().foods.splice(Number(button.dataset.index),1);save();render();}
+    if(action==="delete-entry"){day().foods.splice(Number(button.dataset.index),1);save();render();showToast("Food removed");}
+    if(action==="split"){selectedSplit=button.dataset.split;render();}
+    if(action==="duration"){timerDuration=Number(button.dataset.seconds);timerRemaining=0;timerPaused=false;stopTimer();render();}
+    if(action==="timer-toggle"){if(timerInterval){stopTimer();timerPaused=true;render();}else startTimer();}
+    if(action==="timer-reset"){stopTimer();timerRemaining=0;timerPaused=false;render();}
+    if(action==="export"){const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download=`health-powerhouse-${dateKey()}.json`;link.click();URL.revokeObjectURL(url);showToast("Backup downloaded");}
+    if(action==="import")$("#importFile").click();
+    if(action==="reset-day"){if(confirm(`Reset all data for ${selectedDate}?`)){delete state.days[selectedDate];save();render();showToast("Day reset");}}
+    if(action==="clear-all"){if(confirm("Clear all Health Powerhouse data, including presets and goals? This cannot be undone.")){stopTimer();state=freshState();selectedDate=dateKey();save();render();showToast("All data cleared");}}
+    if(action==="edit-preset"){const food=state.foods.find(item=>item.id===button.dataset.id);if(!food)return;const name=prompt("Food name",food.name);if(name===null)return;const cal=prompt("Calories",String(food.cal));if(cal===null)return;const protein=prompt("Protein (g)",String(food.protein));if(protein===null)return;const n=Number(cal),p=Number(protein);if(!name.trim()||!Number.isFinite(n)||n<0||!Number.isFinite(p)||p<0){showToast("Enter a name and valid nutrition values");return;}food.name=name.trim();food.cal=n;food.protein=p;save();render();showToast("Preset updated");}
+    if(action==="delete-preset"){const food=state.foods.find(item=>item.id===button.dataset.id);if(food&&confirm(`Delete preset "${food.name}"? Existing food logs will remain.`)){state.foods=state.foods.filter(item=>item.id!==food.id);save();render();showToast("Preset deleted");}}
+  });
+  $("#main").addEventListener("change",event=>{
+    const target=event.target;
+    if(target.id==="selectedDate"){if(target.value){selectedDate=target.value;render();}}
+    if(target.matches("[data-workout-done]")){getWorkoutEntry(Number(target.dataset.workoutDone)).done=target.checked;save();}
+    if(target.matches("[data-workout-field]")){const value=target.value;getWorkoutEntry(Number(target.dataset.index))[target.dataset.workoutField]=value===""?"":Number(value);save();}
+  });
+  $("#main").addEventListener("input",event=>{
+    if(event.target.id==="foodSearch"){const position=event.target.selectionStart;searchText=event.target.value;render();const field=$("#foodSearch");field.focus();field.setSelectionRange(position,position);}
+  });
+  $("#nav").addEventListener("click",event=>{const button=event.target.closest("[data-tab]");if(!button)return;activeTab=button.dataset.tab;render();});
+  $("#main").addEventListener("submit",event=>{
+    event.preventDefault();const form=event.target;
+    if(form.id==="customFoodForm"){const data=new FormData(form),name=String(data.get("name")).trim(),cal=Number(data.get("cal")),protein=Number(data.get("protein"));if(!name||!Number.isFinite(cal)||cal<0||!Number.isFinite(protein)||protein<0)return;const food={id:`custom-${Date.now()}-${Math.random().toString(36).slice(2,7)}`,name,cal,protein};state.foods.push(food);save();searchText="";render();showToast("Preset saved");}
+    if(form.id==="goalsForm"){const data=new FormData(form);state.goals={calories:Number(data.get("calories")),protein:Number(data.get("protein")),water:Number(data.get("water")),bottleMl:Number(data.get("bottleMl")),steps:Number(data.get("steps"))};save();render();showToast("Goals updated");}
+  });
+  $("#importFile").addEventListener("change",async event=>{
+    const file=event.target.files[0];if(!file)return;
+    try{const imported=JSON.parse(await file.text());if(!imported||imported.version!==1||!imported.goals||!Array.isArray(imported.foods)||!imported.days||typeof imported.days!=="object")throw new Error("This file is not a valid Health Powerhouse backup.");state=imported;save();render();showToast("Backup imported");}
+    catch(error){console.error("Could not import backup.",error);alert(`Import failed: ${error.message}`);}
+    finally{event.target.value="";}
+  });
+  render();
+})();
+</script>
+</body>
+</html>
