@@ -136,7 +136,7 @@ const CoachRepLogic = Object.freeze({
   let mediaPipeLoadPromise=null;
   const POSE_CDN="https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404";
   const CAMERA_CDN="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3.1675466862";
-  let barcodeScannerOpen=false, barcodeCameraStarting=false, barcodeScannerError="", barcodeScannerStatus="Camera is off.", barcodeStream=null, barcodeDetector=null, barcodeFrame=0, barcodeFrameTimer=0, barcodeFrameBusy=false, zxingReader=null, zxingLoadPromise=null, barcodeScanToken=0;
+  let barcodeScannerOpen=false, barcodeCameraStarting=false, barcodeScannerError="", barcodeScannerStatus="Camera is off.", barcodeStream=null, barcodeDetector=null, barcodeFrame=0, barcodeFrameBusy=false, zxingReader=null, zxingControls=null, zxingLoadPromise=null, barcodeScanToken=0;
   let barcodeLookupLoading=false, barcodeLookupError="", barcodeNumber="", barcodeLookupToken=0, barcodeLookupController=null, foodDraft=null, manualFoodOpen=false, manualFood=null, manualSavePreset=false, manualFeedback="";
   const ZXING_CDN="https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/umd/zxing-browser.min.js";
   const $ = selector => document.querySelector(selector);
@@ -426,8 +426,11 @@ const CoachRepLogic = Object.freeze({
   function releaseBarcodeCamera(invalidate=true) {
     if(invalidate)barcodeScanToken++;
     if(barcodeFrame){cancelAnimationFrame(barcodeFrame);barcodeFrame=0;}
-    if(barcodeFrameTimer){clearTimeout(barcodeFrameTimer);barcodeFrameTimer=0;}
     barcodeFrameBusy=false;
+    if(zxingControls&&typeof zxingControls.stop==="function"){
+      try{zxingControls.stop();}catch(error){console.error("ZXing camera shutdown failed.",error);}
+    }
+    zxingControls=null;
     if(zxingReader&&typeof zxingReader.reset==="function"){
       try{zxingReader.reset();}catch(error){console.error("ZXing scanner shutdown failed.",error);}
     }
@@ -474,7 +477,7 @@ const CoachRepLogic = Object.freeze({
   function barcodeCameraFailure(error,request) {
     if(request!==barcodeScanToken)return;
     console.error("Barcode camera failed.",error);
-    releaseBarcodeCamera(false);barcodeCameraStarting=false;barcodeScannerError=scannerCameraErrorMessage(error);
+    releaseBarcodeCamera();barcodeCameraStarting=false;barcodeScannerError=scannerCameraErrorMessage(error);
     barcodeScannerStatus="Scanner unavailable. Enter the barcode manually.";
     if(activeTab==="food"&&barcodeScannerOpen)render();
   }
@@ -496,19 +499,24 @@ const CoachRepLogic = Object.freeze({
   }
   function isZXingNoRead(error) {
     const name=error&&(error.name||error.constructor&&error.constructor.name)||"";
-    return ["NotFoundException","ChecksumException","FormatException"].includes(name)||/no .*readers|not found/i.test(error&&error.message||"");
+    const message=error&&error.message||"";
+    return ["NotFoundException","ChecksumException","FormatException"].includes(name)||/^No MultiFormat Readers were able to detect the code\.?$/i.test(message);
   }
-  async function scanZXingFrame(request) {
-    if(request!==barcodeScanToken||!barcodeScannerOpen||!zxingReader)return;
-    const video=$("#barcodeVideo");
-    if(!video||video.readyState<2){barcodeFrameTimer=setTimeout(()=>scanZXingFrame(request),180);return;}
-    try{
-      const result=await zxingReader.decodeFromVideoElement(video);
-      if(result){acceptScannedBarcode(result.getText(),request);return;}
-    }catch(error){
-      if(!isZXingNoRead(error)){barcodeCameraFailure(error,request);return;}
+  function handleZXingResult(result,error,controls,request) {
+    if(controls){
+      if(request!==barcodeScanToken||!barcodeScannerOpen)return;
+      zxingControls=controls;
     }
-    if(request===barcodeScanToken&&barcodeScannerOpen&&zxingReader)barcodeFrameTimer=setTimeout(()=>scanZXingFrame(request),180);
+    const video=$("#barcodeVideo");
+    if(video&&video.srcObject)barcodeStream=video.srcObject;
+    if(request!==barcodeScanToken||!barcodeScannerOpen)return;
+    if(result){
+      const code=result.getText();
+      releaseBarcodeCamera();
+      acceptScannedBarcode(code,barcodeScanToken);
+      return;
+    }
+    if(error&&!isZXingNoRead(error))barcodeCameraFailure(error,request);
   }
   function startBarcodeCamera() {
     if(barcodeCameraStarting||barcodeStream)return;
@@ -520,10 +528,6 @@ const CoachRepLogic = Object.freeze({
           throw new Error("Camera access requires a secure HTTPS page and a browser with camera support.");
         const video=$("#barcodeVideo");
         if(!video)throw new Error("Barcode camera preview is unavailable. Close and reopen the scanner.");
-        const stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}}});
-        if(request!==barcodeScanToken||!barcodeScannerOpen){stream.getTracks().forEach(track=>track.stop());return;}
-        barcodeStream=stream;video.srcObject=stream;await video.play();
-        if(request!==barcodeScanToken||!barcodeScannerOpen){releaseBarcodeCamera(false);return;}
         let detector=null;
         if(typeof window.BarcodeDetector==="function"){
           try{
@@ -534,6 +538,10 @@ const CoachRepLogic = Object.freeze({
         }
         if(request!==barcodeScanToken||!barcodeScannerOpen){releaseBarcodeCamera(false);return;}
         if(detector){
+          const stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}}});
+          if(request!==barcodeScanToken||!barcodeScannerOpen){stream.getTracks().forEach(track=>track.stop());return;}
+          barcodeStream=stream;video.srcObject=stream;await video.play();
+          if(request!==barcodeScanToken||!barcodeScannerOpen){releaseBarcodeCamera(false);return;}
           barcodeDetector=detector;barcodeCameraStarting=false;barcodeScannerStatus="Rear camera ready. Hold the barcode steady in view.";syncBarcodeCameraControls();
           barcodeFrame=requestAnimationFrame(()=>scanNativeBarcodeFrame(request));
           return;
@@ -542,8 +550,17 @@ const CoachRepLogic = Object.freeze({
         catch(error){throw new Error(`jsDelivr ZXing load failed: ${error.message}`);}
         if(request!==barcodeScanToken||!barcodeScannerOpen){releaseBarcodeCamera(false);return;}
         zxingReader=new window.ZXingBrowser.BrowserMultiFormatReader();
-        barcodeCameraStarting=false;barcodeScannerStatus="Rear camera ready. Hold the barcode steady in view.";syncBarcodeCameraControls();
-        scanZXingFrame(request);
+        const controlsPromise=zxingReader.decodeFromConstraints(
+          {audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}}},
+          video,
+          (result,error,controls)=>handleZXingResult(result,error,controls,request)
+        );
+        controlsPromise.then(controls=>{
+          if(request!==barcodeScanToken||!barcodeScannerOpen){controls.stop();return;}
+          zxingControls=controls;
+          barcodeStream=video.srcObject||null;
+          barcodeCameraStarting=false;barcodeScannerStatus="Rear camera ready. Hold the barcode steady in view.";syncBarcodeCameraControls();
+        }).catch(error=>barcodeCameraFailure(error,request));
       }catch(error){
         if(request!==barcodeScanToken)return;
         barcodeCameraFailure(error,request);
