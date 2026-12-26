@@ -23,6 +23,10 @@
 .coach-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
 .coach-timer{font-size:42px}
 @media(min-width:620px){.coach-video-shell{max-height:560px}.coach-reps{font-size:90px}}
+.coach-guide-box{position:absolute;z-index:2;inset:7% 8%;border:1px dashed rgba(217,255,157,.7);border-radius:16px;pointer-events:none}
+.coach-guide-message{position:absolute;z-index:3;left:50%;bottom:8px;transform:translateX(-50%);width:max-content;max-width:84%;background:rgba(8,12,9,.82);border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:6px 9px;color:#fff;font-size:10px;text-align:center;pointer-events:none}
+.coach-debug{position:absolute;z-index:3;top:8px;left:8px;max-width:90%;background:rgba(8,12,9,.82);border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:6px 8px;color:#fff;font-size:10px;font-variant-numeric:tabular-nums;pointer-events:none}
+.coach-calibration-actions .btn{flex:1 1 145px}
 .food-tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:-3px 0 14px}
 .food-tools .btn{min-height:58px;font-size:14px}
 .barcode-video-shell{position:relative;width:100%;aspect-ratio:4/3;max-height:54vh;background:#090d0a;border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:12px}
@@ -51,28 +55,55 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <input id="importFile" class="file-input" type="file" accept="application/json,.json">
 <script>
+const COACH_SMOOTHING_FRAMES=5;
+const COACH_REP_DEBOUNCE_MS=400;
+const COACH_SHOULDER_START_DELTA=.045;
+const COACH_SHOULDER_DEPTH_DELTA=.1;
+const COACH_SHOULDER_RETURN_DELTA=.07;
+const COACH_SHOULDER_TOP_TOLERANCE=.045;
 const CoachRepLogic = Object.freeze({
-  create: exercise => ({exercise,phase:"UP",cycleActive:false,reachedDepth:false,reps:0,lastDepth:"Partial"}),
-  step(tracker, angle, countReps) {
-    if (!Number.isFinite(angle)) return tracker;
-    const pushup = tracker.exercise === "Pushups";
-    const depthLimit = pushup ? 90 : 100;
-    const cycleStart = pushup ? 120 : 135;
+  defaults: exercise => exercise === "Pushups"
+    ? {cycleStart:135,down:110,up:145}
+    : {cycleStart:145,down:115,up:150},
+  create: (exercise, thresholds=null) => ({
+    exercise,phase:"UP",cycleActive:false,reachedDepth:false,reps:0,lastDepth:"Partial",
+    thresholds:thresholds||CoachRepLogic.defaults(exercise),lastRepAt:-Infinity,shoulderTopY:null,shoulderBottomY:null,angleMissingDuringCycle:false
+  }),
+  step(tracker, angle, countReps, timestamp=Date.now(), shoulderY=null) {
+    const hasAngle=Number.isFinite(angle),hasShoulder=Number.isFinite(shoulderY);
+    if(!hasAngle&&!hasShoulder)return tracker;
+    const thresholds=tracker.thresholds||CoachRepLogic.defaults(tracker.exercise);
+    if(tracker.phase==="UP"&&tracker.shoulderTopY===null&&hasShoulder)tracker.shoulderTopY=shoulderY;
+    const shoulderDrop=hasShoulder&&tracker.shoulderTopY!==null?shoulderY-tracker.shoulderTopY:0;
     if (tracker.phase === "UP") {
-      if (angle < cycleStart) {
+      if ((hasAngle&&angle<thresholds.cycleStart)||(!hasAngle&&shoulderDrop>=COACH_SHOULDER_START_DELTA)) {
         tracker.phase = "DOWN";
         tracker.cycleActive = true;
-        tracker.reachedDepth = angle < depthLimit;
+        tracker.reachedDepth = hasAngle?angle<thresholds.down:shoulderDrop>=COACH_SHOULDER_DEPTH_DELTA;
+        tracker.shoulderBottomY=hasShoulder?shoulderY:null;
+        tracker.angleMissingDuringCycle=!hasAngle;
+      }else if(hasShoulder){
+        tracker.shoulderTopY=tracker.shoulderTopY===null?shoulderY:tracker.shoulderTopY*.9+shoulderY*.1;
       }
     } else {
-      if (angle < depthLimit) tracker.reachedDepth = true;
-      if (angle > 160) {
-        if (tracker.cycleActive) {
-          tracker.lastDepth = tracker.reachedDepth ? "Good" : "Shallow";
-          if (tracker.reachedDepth && countReps) tracker.reps++;
-          tracker.cycleActive = false;
-        }
+      if(!hasAngle)tracker.angleMissingDuringCycle=true;
+      if(hasAngle&&angle<thresholds.down)tracker.reachedDepth=true;
+      if(hasShoulder){
+        tracker.shoulderBottomY=tracker.shoulderBottomY===null?shoulderY:Math.max(tracker.shoulderBottomY,shoulderY);
+        if(tracker.angleMissingDuringCycle&&tracker.shoulderTopY!==null&&tracker.shoulderBottomY-tracker.shoulderTopY>=COACH_SHOULDER_DEPTH_DELTA)tracker.reachedDepth=true;
+      }
+      const angleUp=hasAngle&&angle>thresholds.up;
+      const shoulderUp=tracker.angleMissingDuringCycle&&hasShoulder&&tracker.shoulderBottomY!==null&&tracker.shoulderTopY!==null
+        &&tracker.shoulderBottomY-shoulderY>=COACH_SHOULDER_RETURN_DELTA&&shoulderY<=tracker.shoulderTopY+COACH_SHOULDER_TOP_TOLERANCE;
+      if (angleUp||shoulderUp) {
+        tracker.lastDepth=tracker.reachedDepth?"Good":"Shallow";
+        if(tracker.reachedDepth&&countReps&&timestamp-tracker.lastRepAt>=COACH_REP_DEBOUNCE_MS){tracker.reps++;tracker.lastRepAt=timestamp;}
+        tracker.cycleActive=false;
+        tracker.reachedDepth=false;
+        tracker.shoulderBottomY=null;
+        tracker.angleMissingDuringCycle=false;
         tracker.phase = "UP";
+        if(hasShoulder)tracker.shoulderTopY=shoulderY;
       }
     }
     return tracker;
@@ -133,6 +164,8 @@ const CoachRepLogic = Object.freeze({
   }
   let activeTab = "today", selectedDate = dateKey(), selectedSplit = "Push", searchText = "", toastTimeout, timerInterval = null, timerRemaining = 0, timerDuration = 60, timerPaused = false, timerComplete = false, timerAudioContext = null;
   let coachExercise="Pushups", coachTracker=CoachRepLogic.create("Pushups"), coachStarting=false, coachRunning=false, coachError="", coachStatus="Camera is off.", coachCue="", coachSpeak=false, coachLastSpokenCue="", coachLastSpokenAt=0, coachSetActive=false, coachStartToken=0, cameraInstance=null, poseInstance=null;
+  let coachLandmarkFrames=[], coachCurrentAngle=null, coachLandmarkConfidence=null, coachGuideText="Move back · keep your whole body in frame · add more light.";
+  let coachCalibrationTop=null, coachCalibrationBottom=null, coachCalibrationReady=false, coachThresholds=null;
   let mediaPipeLoadPromise=null;
   const POSE_CDN="https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404";
   const CAMERA_CDN="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3.1675466862";
@@ -290,22 +323,32 @@ const CoachRepLogic = Object.freeze({
       <section class="panel"><div class="section-head"><h2>Rest timer</h2><span class="subtle">Beep + vibrate when done</span></div><div class="timer-face" id="timerFace">01:00</div><div class="actions timer-buttons">${[60,90,120].map(seconds=>`<button class="btn ${timerDuration===seconds?"active":""}" data-action="duration" data-seconds="${seconds}">${seconds} sec</button>`).join("")}</div><div class="actions timer-buttons" style="margin-top:10px"><button class="btn primary" data-action="timer-toggle">${timerInterval?"Pause":timerPaused?"Resume":"Start"}</button><button class="btn" data-action="timer-reset">Reset</button></div></section>
       <button class="btn ghost camera-button" data-action="open-camera">📷 Open Camera Coach</button>`;
   }
+  function coachCalibrationLabel() {
+    if(coachCalibrationReady){
+      if(coachThresholds)return `Calibrated · top ${Math.round(coachCalibrationTop)}° · bottom ${Math.round(coachCalibrationBottom)}° · midpoint ${Math.round((coachCalibrationTop+coachCalibrationBottom)/2)}°`;
+      const defaults=CoachRepLogic.defaults(coachExercise);
+      return `Using defaults · down below ${defaults.down}° · up above ${defaults.up}°`;
+    }
+    if(coachCalibrationTop!==null)return `Top captured at ${Math.round(coachCalibrationTop)}° · move down and capture bottom.`;
+    return coachRunning?"Capture top and bottom positions, or skip to use defaults.":"Start camera to calibrate your angles.";
+  }
   function renderCameraCoach() {
     const cameraTimer=timerComplete?0:(timerRemaining||timerDuration);
     const quality=coachTracker.cycleActive&&coachSetActive?"Partial":coachTracker.lastDepth;
     return `${header("Camera Coach","LIVE FORM FEEDBACK")}
       <div class="coach-top"><button class="btn ghost" data-action="coach-back">← Workout</button><span class="subtle">${esc(selectedDate)}</span></div>
-      <section class="panel"><h2>Choose exercise</h2><div class="field"><label for="coachExercise">Exercise</label><select id="coachExercise" ${coachRunning||coachStarting?"disabled":""}><option value="Pushups" ${coachExercise==="Pushups"?"selected":""}>Pushups</option><option value="Squats" ${coachExercise==="Squats"?"selected":""}>Squats</option></select></div>
+      <section class="panel"><h2>Choose exercise</h2><div class="field"><label for="coachExercise">Exercise</label><select id="coachExercise" ${coachRunning||coachStarting||coachSetActive?"disabled":""}><option value="Pushups" ${coachExercise==="Pushups"?"selected":""}>Pushups</option><option value="Squats" ${coachExercise==="Squats"?"selected":""}>Squats</option></select></div>
       <p class="notice">Prop your phone for a side view. Keep your whole body in frame, use good lighting, and stand 6–8 feet away.</p>
-      <div class="coach-video-shell" style="margin-top:12px"><video id="coachVideo" autoplay muted playsinline></video><canvas id="coachCanvas" aria-hidden="true"></canvas></div>
+      <div class="coach-video-shell" style="margin-top:12px"><video id="coachVideo" autoplay muted playsinline></video><canvas id="coachCanvas" aria-hidden="true"></canvas><div class="coach-guide-box" aria-hidden="true"></div><div class="coach-debug" id="coachDebug">Angle — · State ${coachTracker.phase} · Confidence —</div><div class="coach-guide-message" id="coachGuideMessage">${esc(coachGuideText)}</div></div>
       <p id="coachStatus" class="coach-status" aria-live="polite">${esc(coachStatus)}</p>
       ${coachError?`<div class="coach-error" role="alert">${esc(coachError)}</div>`:""}
       <div class="actions" style="margin-top:12px"><button class="btn primary" data-action="coach-start-camera" ${coachRunning||coachStarting?"disabled":""}>${coachStarting?"Loading camera…":"Start Camera"}</button><button class="btn" data-action="coach-stop-camera" ${coachRunning||coachStarting?"":"disabled"}>Stop</button></div>
       </section>
+      <section class="panel"><div class="section-head"><h2>Rep calibration</h2><span id="coachCalibrationStatus" class="subtle">${esc(coachCalibrationLabel())}</span></div><p class="notice">Capture your top and bottom angles before a set. Thresholds are set around their midpoint; skip to use defaults.</p><div class="actions coach-calibration-actions"><button class="btn" data-action="coach-calibrate-top" ${!coachRunning||coachSetActive?"disabled":""}>Get in top position</button><button class="btn" data-action="coach-calibrate-bottom" ${!coachRunning||coachSetActive||coachCalibrationTop===null?"disabled":""}>Go to bottom</button><button class="btn ghost" data-action="coach-calibration-skip" ${!coachRunning||coachSetActive?"disabled":""}>Skip calibration</button></div></section>
       <section class="panel"><div class="section-head"><h2>Rep counter</h2><span class="subtle">${coachSetActive?"Set in progress":"Start a set to count reps"}</span></div>
       <div class="coach-reps" id="coachReps">${coachTracker.reps}</div><div class="coach-phase" id="coachPhase">${coachRunning?coachTracker.phase:"WAITING"}</div><div class="coach-quality">Last rep depth: <strong id="coachQuality">${quality==="Shallow"?"Shallow (didn't hit depth)":esc(quality)}</strong></div>
       <div class="coach-cue" id="coachCue">${esc(coachCue||"Get into view to see form cues.")}</div>
-      <div class="row" style="margin-top:14px;align-items:center"><button class="btn primary" data-action="coach-start-set" ${!coachRunning||coachSetActive?"disabled":""}>Start Set</button><button class="btn" data-action="coach-finish-set" ${coachSetActive?"":"disabled"}>Finish Set</button><label class="subtle" style="display:flex;align-items:center;gap:8px"><input id="coachSpeak" type="checkbox" class="check" ${coachSpeak?"checked":""}>Speak cues</label></div>
+      <div class="row" style="margin-top:14px;align-items:center"><button class="btn primary" data-action="coach-start-set" ${!coachRunning||coachSetActive||!coachCalibrationReady?"disabled":""}>Start Set</button><button class="btn" data-action="coach-finish-set" ${coachSetActive?"":"disabled"}>Finish Set</button><label class="subtle" style="display:flex;align-items:center;gap:8px"><input id="coachSpeak" type="checkbox" class="check" ${coachSpeak?"checked":""}>Speak cues</label></div>
       </section>
       <section class="panel"><div class="section-head"><h2>Rest timer</h2><span class="subtle">Set finish starts 90 seconds</span></div><div class="timer-face coach-timer" id="timerFace">${String(Math.floor(cameraTimer/60)).padStart(2,"0")}:${String(cameraTimer%60).padStart(2,"0")}</div><div class="actions timer-buttons"><button class="btn primary" data-action="timer-toggle">${timerInterval?"Pause":timerPaused?"Resume":"Start"}</button><button class="btn" data-action="timer-reset">Reset</button></div></section>
       <p class="privacy-note">🔒 Privacy: video stays on your device. Nothing is uploaded or recorded.</p>`;
@@ -690,12 +733,15 @@ const CoachRepLogic = Object.freeze({
       try{const result=poseInstance.close();if(result&&typeof result.catch==="function")result.catch(error=>console.error("MediaPipe Pose shutdown failed.",error));}catch(error){console.error("MediaPipe Pose shutdown failed.",error);}
     }
     cameraInstance=null;poseInstance=null;coachStarting=false;coachRunning=false;coachStatus="Camera is off.";coachCue="";
+    coachLandmarkFrames=[];coachCurrentAngle=null;coachLandmarkConfidence=null;coachGuideText="Move back · keep your whole body in frame · add more light.";
     if("speechSynthesis" in window)window.speechSynthesis.cancel();
     clearCoachCanvas();
     if(refresh&&activeTab==="camera")render();
   }
   function startCoachCamera() {
     if(coachStarting||coachRunning)return;
+    coachLandmarkFrames=[];coachCurrentAngle=null;coachLandmarkConfidence=null;coachGuideText="Move back · keep your whole body in frame · add more light.";
+    coachCalibrationTop=null;coachCalibrationBottom=null;coachCalibrationReady=false;coachThresholds=null;
     coachStarting=true;coachError="";coachStatus="Loading pose model and requesting camera…";render();
     const request=++coachStartToken;
     (async()=>{
@@ -738,16 +784,49 @@ const CoachRepLogic = Object.freeze({
     if(angle>180)angle=360-angle;
     return angle;
   }
-  function landmarkVisible(point) {return !!point&&(point.visibility===undefined||point.visibility>.45);}
+  function smoothCoachLandmarks(raw) {
+    const source=Array.isArray(raw)?raw:[];
+    const frame=Array.from({length:Math.max(33,source.length)},(_,index)=>{
+      const point=source[index];
+      if(!point)return null;
+      const visibility=point.visibility===undefined?1:Number(point.visibility);
+      const x=Number(point.x),y=Number(point.y),z=Number(point.z);
+      if(!Number.isFinite(x)||!Number.isFinite(y)||!Number.isFinite(visibility)||visibility<.5)return null;
+      return {x,y,z:Number.isFinite(z)?z:0,visibility};
+    });
+    coachLandmarkFrames.push(frame);
+    if(coachLandmarkFrames.length>COACH_SMOOTHING_FRAMES)coachLandmarkFrames.shift();
+    return frame.map((point,index)=>{
+      if(!point)return null;
+      const samples=coachLandmarkFrames.map(sample=>sample[index]).filter(Boolean);
+      const count=samples.length;
+      return {
+        x:samples.reduce((sum,sample)=>sum+sample.x,0)/count,
+        y:samples.reduce((sum,sample)=>sum+sample.y,0)/count,
+        z:samples.reduce((sum,sample)=>sum+sample.z,0)/count,
+        visibility:samples.reduce((sum,sample)=>sum+sample.visibility,0)/count
+      };
+    });
+  }
+  function landmarkVisible(point) {return !!point&&(point.visibility===undefined||point.visibility>=.5);}
   function bestSideAngle(landmarks,sides,width,height) {
     let best=null,bestScore=-1;
     for(const [a,b,c] of sides){
       const points=[landmarks[a],landmarks[b],landmarks[c]];
       if(!points.every(landmarkVisible))continue;
       const score=points.reduce((sum,point)=>sum+(point.visibility===undefined?1:point.visibility),0);
-      if(score>bestScore){best={angle:calculateAngle(points[0],points[1],points[2],width,height),points};bestScore=score;}
+      if(score>bestScore){best={angle:calculateAngle(points[0],points[1],points[2],width,height),points,confidence:score/points.length};bestScore=score;}
     }
     return best;
+  }
+  function coachFramingIsClear(landmarks) {
+    const sides=coachExercise==="Pushups"
+      ?[[11,13,15,23,27],[12,14,16,24,28]]
+      :[[11,23,25,27],[12,24,26,28]];
+    return sides.some(indices=>indices.every(index=>{
+      const point=landmarks[index];
+      return landmarkVisible(point)&&point.x>=.02&&point.x<=.98&&point.y>=.02&&point.y<=.98;
+    }));
   }
   function coachAngle(landmarks,width,height) {
     return coachExercise==="Pushups"
@@ -763,10 +842,10 @@ const CoachRepLogic = Object.freeze({
         if(hip.y-expectedY>.075)return "Hips sagging";
         if(hip.y-expectedY<-.075)return "Hips too high";
       }
-      if(coachTracker.cycleActive&&!coachTracker.reachedDepth&&angle>90)return "Go lower";
+      if(coachTracker.cycleActive&&!coachTracker.reachedDepth&&angle>coachTracker.thresholds.down)return "Go lower";
       return "";
     }
-    if(coachTracker.cycleActive&&!coachTracker.reachedDepth&&angle>100)return "Go lower";
+    if(coachTracker.cycleActive&&!coachTracker.reachedDepth&&angle>coachTracker.thresholds.down)return "Go lower";
     const torso=bestSideAngle(landmarks,[[11,23,25],[12,24,26]],1,1);
     if(torso){
       const [shoulder,hip]=torso.points;
@@ -782,19 +861,28 @@ const CoachRepLogic = Object.freeze({
   }
   function updateCoachText(status) {
     const reps=$("#coachReps"),phase=$("#coachPhase"),quality=$("#coachQuality"),cue=$("#coachCue"),statusNode=$("#coachStatus");
+    const debug=$("#coachDebug"),guide=$("#coachGuideMessage"),calibration=$("#coachCalibrationStatus");
     if(reps)reps.textContent=String(coachTracker.reps);
     if(phase)phase.textContent=coachRunning?coachTracker.phase:"WAITING";
     if(quality){const depth=coachSetActive&&coachTracker.cycleActive?"Partial":coachTracker.lastDepth;quality.textContent=depth==="Shallow"?"Shallow (didn't hit depth)":depth;}
     if(cue)cue.textContent=coachCue||"No form cue right now.";
     if(statusNode&&status)statusNode.textContent=status;
+    if(debug)debug.textContent=`Angle ${coachCurrentAngle===null?"—":`${Math.round(coachCurrentAngle)}°`} · State ${coachTracker.phase} · Confidence ${coachLandmarkConfidence===null?"—":`${Math.round(coachLandmarkConfidence*100)}%`}`;
+    if(guide)guide.textContent=coachGuideText;
+    if(calibration)calibration.textContent=coachCalibrationLabel();
   }
   function syncCoachControls() {
     const start=$("#main [data-action='coach-start-camera']"),stop=$("#main [data-action='coach-stop-camera']"),startSet=$("#main [data-action='coach-start-set']"),finishSet=$("#main [data-action='coach-finish-set']"),picker=$("#coachExercise");
+    const calibrateTop=$("#main [data-action='coach-calibrate-top']"),calibrateBottom=$("#main [data-action='coach-calibrate-bottom']"),skipCalibration=$("#main [data-action='coach-calibration-skip']"),calibration=$("#coachCalibrationStatus");
     if(start){start.disabled=coachRunning||coachStarting;start.textContent=coachStarting?"Loading camera…":coachRunning?"Camera On":"Start Camera";}
     if(stop)stop.disabled=!coachRunning&&!coachStarting;
-    if(startSet)startSet.disabled=!coachRunning||coachSetActive;
+    if(startSet)startSet.disabled=!coachRunning||coachSetActive||!coachCalibrationReady;
     if(finishSet)finishSet.disabled=!coachSetActive;
-    if(picker)picker.disabled=coachRunning||coachStarting;
+    if(picker)picker.disabled=coachRunning||coachStarting||coachSetActive;
+    if(calibrateTop)calibrateTop.disabled=!coachRunning||coachSetActive;
+    if(calibrateBottom)calibrateBottom.disabled=!coachRunning||coachSetActive||coachCalibrationTop===null;
+    if(skipCalibration)skipCalibration.disabled=!coachRunning||coachSetActive;
+    if(calibration)calibration.textContent=coachCalibrationLabel();
   }
   function updateCoachCue(cue) {
     if(cue===coachCue)return;
@@ -825,15 +913,25 @@ const CoachRepLogic = Object.freeze({
   }
   function handleCoachResults(results) {
     if(!coachStarting&&!coachRunning)return;
-    drawPose(results);
-    const landmarks=results.poseLandmarks;
-    if(!landmarks){updateCoachCue("");updateCoachText("No pose detected — move fully into frame.");return;}
+    const rawLandmarks=results&&results.poseLandmarks;
+    const landmarks=smoothCoachLandmarks(rawLandmarks);
+    drawPose({poseLandmarks:landmarks});
+    if(!rawLandmarks){
+      coachCurrentAngle=null;coachLandmarkConfidence=0;
+      coachGuideText="Move back · keep your whole body in frame · add more light.";
+      updateCoachCue("");coachStatus="No pose detected — move back, show your whole body, and add light.";updateCoachText(coachStatus);return;
+    }
     const video=$("#coachVideo"),width=video&&video.videoWidth||640,height=video&&video.videoHeight||480;
     const selected=coachAngle(landmarks,width,height);
-    if(!selected){updateCoachCue("");updateCoachText("Keep your full body visible from the side.");return;}
-    CoachRepLogic.step(coachTracker,selected.angle,coachSetActive);
-    updateCoachCue(liveFormCue(landmarks,selected.angle));
-    coachStatus=coachSetActive?"Set active — move through full range.":"Pose detected. Start a set when ready.";
+    const shoulders=[landmarks[11],landmarks[12]].filter(landmarkVisible);
+    const shoulderY=shoulders.length?shoulders.reduce((sum,point)=>sum+point.y,0)/shoulders.length:null;
+    coachCurrentAngle=selected?selected.angle:null;
+    coachLandmarkConfidence=selected?selected.confidence:shoulders.length?shoulders.reduce((sum,point)=>sum+(point.visibility===undefined?1:point.visibility),0)/shoulders.length:0;
+    CoachRepLogic.step(coachTracker,selected?selected.angle:NaN,coachSetActive,Date.now(),shoulderY);
+    const framingClear=coachFramingIsClear(landmarks);
+    coachGuideText=framingClear?"Body detected · keep your whole body inside the box.":"Move back · keep your whole body in frame · add more light.";
+    if(selected)updateCoachCue(liveFormCue(landmarks,selected.angle));else updateCoachCue("");
+    coachStatus=framingClear?(coachSetActive?"Set active — move through full range.":"Pose detected. Start a set when ready."):"Move back and keep your whole body in frame; add more light if landmarks are missing.";
     updateCoachText(coachStatus);
   }
   function updateTimerDisplay() {
@@ -897,7 +995,32 @@ const CoachRepLogic = Object.freeze({
     if(action==="coach-back"){stopCoachCamera(false);activeTab="workout";render();}
     if(action==="coach-start-camera")startCoachCamera();
     if(action==="coach-stop-camera")stopCoachCamera();
-    if(action==="coach-start-set"){if(!coachRunning)return;coachTracker=CoachRepLogic.create(coachExercise);coachSetActive=true;coachCue="";coachStatus="Set active — move through full range.";syncCoachControls();updateCoachText(coachStatus);}
+    if(action==="coach-calibrate-top"){
+      if(!coachRunning||coachSetActive)return;
+      if(coachCurrentAngle===null){showToast("No clear angle detected. Face sideways and get your joints in frame.");return;}
+      coachCalibrationTop=coachCurrentAngle;coachCalibrationBottom=null;coachCalibrationReady=false;coachThresholds=null;
+      syncCoachControls();showToast(`Top position captured: ${Math.round(coachCalibrationTop)}°`);
+    }
+    if(action==="coach-calibrate-bottom"){
+      if(!coachRunning||coachSetActive||coachCalibrationTop===null)return;
+      if(coachCurrentAngle===null){showToast("No clear angle detected. Hold the bottom position and try again.");return;}
+      const range=Math.abs(coachCalibrationTop-coachCurrentAngle);
+      if(range<20){showToast("Top and bottom angles must differ by at least 20°.");return;}
+      coachCalibrationBottom=coachCurrentAngle;
+      const midpoint=(coachCalibrationTop+coachCalibrationBottom)/2,margin=Math.min(10,Math.max(5,range*.1));
+      coachThresholds={cycleStart:midpoint+margin,down:midpoint,up:midpoint};coachCalibrationReady=true;
+      syncCoachControls();showToast(`Calibrated around ${Math.round(midpoint)}°`);
+    }
+    if(action==="coach-calibration-skip"){
+      if(!coachRunning||coachSetActive)return;
+      coachCalibrationTop=null;coachCalibrationBottom=null;coachThresholds=null;coachCalibrationReady=true;
+      syncCoachControls();showToast("Using default rep thresholds");
+    }
+    if(action==="coach-start-set"){
+      if(!coachRunning||coachSetActive||!coachCalibrationReady)return;
+      coachTracker=CoachRepLogic.create(coachExercise,coachThresholds);coachSetActive=true;coachCue="";coachStatus="Set active — move through full range.";
+      syncCoachControls();updateCoachText(coachStatus);
+    }
     if(action==="coach-finish-set"){
       if(!coachSetActive)return;
       if(coachTracker.cycleActive)coachTracker.lastDepth="Partial";
@@ -919,7 +1042,7 @@ const CoachRepLogic = Object.freeze({
   $("#main").addEventListener("change",event=>{
     const target=event.target;
     if(target.id==="selectedDate"){if(target.value){selectedDate=target.value;render();}}
-    if(target.id==="coachExercise"&&!coachRunning&&!coachStarting){coachExercise=target.value;coachTracker=CoachRepLogic.create(coachExercise);coachCue="";render();}
+    if(target.id==="coachExercise"&&!coachRunning&&!coachStarting&&!coachSetActive){coachExercise=target.value;coachTracker=CoachRepLogic.create(coachExercise);coachCalibrationTop=null;coachCalibrationBottom=null;coachCalibrationReady=false;coachThresholds=null;coachLandmarkFrames=[];coachCurrentAngle=null;coachLandmarkConfidence=null;coachCue="";render();}
     if(target.id==="coachSpeak"){
       coachSpeak=target.checked;
       if(coachSpeak&&(!("speechSynthesis" in window)||typeof SpeechSynthesisUtterance==="undefined")){coachSpeak=false;showToast("Speech cues are not supported in this browser.");render();}
