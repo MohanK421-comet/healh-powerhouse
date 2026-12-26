@@ -142,8 +142,8 @@ const CoachRepLogic = Object.freeze({
   const $ = selector => document.querySelector(selector);
   const esc = value => String(value).replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
   const save = () => {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
-    catch (error) { console.error("Could not save health data.", error); showToast("Could not save data"); }
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); return true; }
+    catch (error) { console.error("Could not save health data.", error); showToast("Could not save data"); return false; }
   };
   const emptyDay = () => ({foods:[],water:0,steps:0,weight:"",workouts:{}});
   const day = (key = selectedDate, create = true) => {
@@ -167,6 +167,48 @@ const CoachRepLogic = Object.freeze({
     const el = $("#toast"); el.textContent = text; el.classList.add("show");
     clearTimeout(toastTimeout); toastTimeout = setTimeout(()=>el.classList.remove("show"),1800);
   }
+  function importHealthUrl() {
+    const url=new URL(window.location.href),keys=["steps","activeCal","restingCal","distanceMi","exerciseMin","weight","water"];
+    if(!keys.some(key=>url.searchParams.has(key)))return;
+    const readNumber=(key,integer=false,positive=false)=>{
+      if(!url.searchParams.has(key))return null;
+      const raw=url.searchParams.get(key);
+      if(raw===null||raw.trim()==="")return null;
+      const value=Number(raw);
+      if(!Number.isFinite(value)||value<0||(integer&&!Number.isInteger(value))||(positive&&value===0))return null;
+      return value;
+    };
+    const imported={
+      steps:readNumber("steps",true),
+      activeCal:readNumber("activeCal"),
+      restingCal:readNumber("restingCal"),
+      distanceMi:readNumber("distanceMi"),
+      exerciseMin:readNumber("exerciseMin"),
+      weight:readNumber("weight",false,true),
+      water:readNumber("water")
+    };
+    if(Object.values(imported).some(value=>value!==null)){
+      const today=day(dateKey());
+      Object.entries(imported).forEach(([key,value])=>{
+        if(value!==null)today[key]=key==="weight"?String(value):value;
+      });
+      if(save()){
+        const summary=[];
+        if(imported.steps!==null)summary.push(`${imported.steps.toLocaleString()} steps`);
+        if(imported.activeCal!==null)summary.push(`${Math.round(imported.activeCal).toLocaleString()} active cal`);
+        if(!summary.length){
+          if(imported.restingCal!==null)summary.push(`${Math.round(imported.restingCal).toLocaleString()} resting cal`);
+          if(imported.distanceMi!==null)summary.push(`${formatMacro(imported.distanceMi)} mi`);
+          if(imported.exerciseMin!==null)summary.push(`${formatMacro(imported.exerciseMin)} exercise min`);
+          if(imported.weight!==null)summary.push(`${formatMacro(imported.weight)} kg weight`);
+          if(imported.water!==null)summary.push(`${formatMacro(imported.water)} bottles of water`);
+        }
+        showToast(`Imported from Health: ${summary.join(", ")}`);
+      }
+    }
+    keys.forEach(key=>url.searchParams.delete(key));
+    history.replaceState(history.state,"",`${url.pathname}${url.search}${url.hash}`);
+  }
   const isToday = selectedDate === dateKey();
   function header(title, subtitle) {
     return `<div class="date-label">${esc(subtitle)}</div><h1 class="page-title">${esc(title)}</h1>`;
@@ -177,6 +219,11 @@ const CoachRepLogic = Object.freeze({
   }
   function renderToday() {
     const d = day(), t = totals(), g = state.goals;
+    const healthNumber=value=>value===undefined||value===null||value===""||!Number.isFinite(Number(value))?null:Number(value);
+    const activeCal=healthNumber(d.activeCal),restingCal=healthNumber(d.restingCal),distanceMi=healthNumber(d.distanceMi),exerciseMin=healthNumber(d.exerciseMin);
+    const totalBurned=activeCal!==null&&restingCal!==null?activeCal+restingCal:null;
+    const calorieBalance=totalBurned===null?null:Math.round(totalBurned-t.cal);
+    const balanceText=calorieBalance===null?"Import active and resting calories to estimate your energy balance.":`Estimated ${calorieBalance>=0?"deficit":"surplus"}: ${Math.abs(calorieBalance).toLocaleString()} kcal.`;
     const stats = [
       ["Calories","🔥",t.cal,g.calories,"kcal","cal"],["Protein","✦",t.protein,g.protein,"g","protein"],
       ["Water","💧",d.water,g.water,"bottles","water"],["Steps","👟",d.steps,g.steps,"steps","steps"]
@@ -191,6 +238,7 @@ const CoachRepLogic = Object.freeze({
       <div class="date-control"><div class="field"><label for="selectedDate">Choose date</label><input type="date" id="selectedDate" value="${esc(selectedDate)}"></div></div>
       <section class="stats-grid">${stats.map(([label,icon,value,goal,unit,type])=>`<div class="stat"><div class="stat-head"><span>${label}</span><span class="stat-icon">${icon}</span></div><div class="stat-value">${Math.round(value).toLocaleString()} <small>/ ${Number(goal).toLocaleString()} ${unit}</small></div><div class="track"><div class="fill ${type}" style="width:${Math.min(100,Math.max(0,value/goal*100))}%"></div></div><div class="stat-foot">${Math.max(0,Math.ceil(goal-value)).toLocaleString()} ${unit} to goal</div></div>`).join("")}</section>
       <div class="remaining-grid"><div class="remaining"><span>Calories remaining</span><strong>${Math.max(0,Math.round(g.calories-t.cal)).toLocaleString()} <small>kcal</small></strong></div><div class="remaining"><span>Protein left</span><strong>${Math.max(0,Math.round(g.protein-t.protein))} <small>g</small></strong></div></div>
+      <section class="panel"><h2>Burned</h2><div class="avg-grid" style="margin:0"><div class="avg"><span>Active cal</span><strong>${activeCal===null?"—":`${Math.round(activeCal).toLocaleString()} kcal`}</strong></div><div class="avg"><span>Resting cal</span><strong>${restingCal===null?"—":`${Math.round(restingCal).toLocaleString()} kcal`}</strong></div><div class="avg"><span>Total burned</span><strong>${totalBurned===null?"—":`${Math.round(totalBurned).toLocaleString()} kcal`}</strong></div><div class="avg"><span>Distance</span><strong>${distanceMi===null?"—":`${formatMacro(distanceMi)} mi`}</strong></div><div class="avg"><span>Exercise min</span><strong>${exerciseMin===null?"—":`${formatMacro(exerciseMin)} min`}</strong></div></div><div class="summary-line"><span>Eaten vs total burned</span><strong>${Math.round(t.cal).toLocaleString()} eaten · ${totalBurned===null?"—":`${Math.round(totalBurned).toLocaleString()} burned`}</strong></div><p class="notice">${balanceText} Estimates only; burned calories are not added to your food goal.</p></section>
       <section class="panel" style="margin-top:14px"><div class="section-head"><h2>Quick add</h2><span class="subtle">${esc(selectedDate)}</span></div><div class="actions"><button class="btn primary" data-action="water">＋ 1 bottle water</button><button class="btn" data-action="steps">＋ 1,000 steps</button></div><p class="notice">${d.water} bottle${d.water===1?"":"s"} · ${(d.water*Number(g.bottleMl)).toLocaleString()} ml logged</p></section>
       <section class="panel"><div class="section-head"><h2>Weight</h2><span class="subtle">Log for ${isToday?"today":esc(selectedDate)}</span></div><div class="row"><div class="field"><label for="weight">Weight (kg)</label><input id="weight" type="number" min="0" step="0.1" placeholder="e.g. 75.0" value="${esc(d.weight)}"></div><button class="btn primary" data-action="save-weight">Save weight</button></div></section>
       <section class="panel"><div class="section-head"><h2>Protein streak</h2><span>⚡</span></div><div class="stat-value" style="margin:0">${streak} <small>day${streak===1?"":"s"} in a row</small></div><p class="notice">Consecutive days meeting your ${g.protein}g protein goal.</p></section>`;
@@ -264,7 +312,7 @@ const CoachRepLogic = Object.freeze({
   }
   function renderProgress() {
     const keys=Array.from({length:14},(_,i)=>{const d=new Date();d.setDate(d.getDate()-(13-i));return dateKey(d);});
-    const records=keys.map(key=>{const d=day(key,false),t=totals(key);const done=(Array.isArray(d.workouts.cameraCoach)&&d.workouts.cameraCoach.length>0)||Object.values(d.workouts).some(workout=>Object.values(workout||{}).some(ex=>ex&&ex.done));return {key,d,t,done};});
+    const records=keys.map(key=>{const d=day(key,false),t=totals(key),activeCal=d.activeCal===undefined||d.activeCal===null||!Number.isFinite(Number(d.activeCal))?null:Number(d.activeCal);const done=(Array.isArray(d.workouts.cameraCoach)&&d.workouts.cameraCoach.length>0)||Object.values(d.workouts).some(workout=>Object.values(workout||{}).some(ex=>ex&&ex.done));return {key,d,t,done,activeCal};});
     const week=records.slice(-7);
     const present=week.filter(row=>(
       row.t.cal||row.t.protein||row.d.water||row.d.steps||row.d.weight||row.done
@@ -272,7 +320,7 @@ const CoachRepLogic = Object.freeze({
     const avg=fn=>present.length?(present.reduce((sum,row)=>sum+fn(row),0)/present.length):0;
     return `${header("Progress","14-DAY LOOKBACK")}
       <section class="panel"><div class="section-head"><h2>Calories · last 14 days</h2><span class="subtle">Goal ${state.goals.calories} kcal</span></div><div class="chart" role="img" aria-label="Calories per day chart">${records.map(row=>{const value=row.t.cal;return `<div class="chart-col" title="${row.key}: ${Math.round(value)} kcal"><div class="chart-bar" style="height:${Math.max(value?2:0,Math.min(100,value/state.goals.calories*100))}%"></div><span class="chart-label">${row.key.slice(5)}</span></div>`}).join("")}</div><div class="section-head" style="margin:28px 0 10px"><h2>Weekly averages</h2><span class="subtle">Last 7 days</span></div><div class="avg-grid"><div class="avg"><span>Avg calories</span><strong>${Math.round(avg(r=>r.t.cal)).toLocaleString()} kcal</strong></div><div class="avg"><span>Avg protein</span><strong>${Math.round(avg(r=>r.t.protein))} g</strong></div><div class="avg"><span>Avg water</span><strong>${avg(r=>r.d.water).toFixed(1)} bottles</strong></div><div class="avg"><span>Avg steps</span><strong>${Math.round(avg(r=>r.d.steps)).toLocaleString()}</strong></div></div><p class="notice">Averages use ${present.length} logged day${present.length===1?"":"s"} in this period.</p></section>
-      <section class="panel"><div class="section-head"><h2>Daily log</h2><span class="subtle">Most recent first</span></div><div class="table-wrap"><table class="progress-table"><thead><tr><th>Date</th><th>Calories</th><th>Protein</th><th>Water</th><th>Steps</th><th>Weight</th><th>Workout</th></tr></thead><tbody>${records.slice().reverse().map(row=>`<tr><td>${row.key}</td><td>${Math.round(row.t.cal)}</td><td>${Math.round(row.t.protein)}g</td><td>${row.d.water}</td><td>${Number(row.d.steps).toLocaleString()}</td><td>${row.d.weight?`${esc(row.d.weight)} kg`:"—"}</td><td>${row.done?"✓":"—"}</td></tr>`).join("")}</tbody></table></div></section>
+      <section class="panel"><div class="section-head"><h2>Daily log</h2><span class="subtle">Most recent first</span></div><div class="table-wrap"><table class="progress-table"><thead><tr><th>Date</th><th>Calories</th><th>Protein</th><th>Water</th><th>Steps</th><th>Active cal</th><th>Weight</th><th>Workout</th></tr></thead><tbody>${records.slice().reverse().map(row=>`<tr><td>${row.key}</td><td>${Math.round(row.t.cal)}</td><td>${Math.round(row.t.protein)}g</td><td>${row.d.water}</td><td>${Number(row.d.steps).toLocaleString()}</td><td>${row.activeCal===null?"—":Math.round(row.activeCal).toLocaleString()}</td><td>${row.d.weight?`${esc(row.d.weight)} kg`:"—"}</td><td>${row.done?"✓":"—"}</td></tr>`).join("")}</tbody></table></div></section>
       <section class="panel"><h2>Backup your data</h2><p class="subtle">Export a JSON backup or import one to restore your data.</p><div class="actions"><button class="btn primary" data-action="export">Export JSON</button><button class="btn" data-action="import">Import JSON</button></div></section>`;
   }
   function renderSettings() {
@@ -280,6 +328,7 @@ const CoachRepLogic = Object.freeze({
       <section class="panel"><h2>Daily goals</h2><form id="goalsForm"><div class="row"><div class="field"><label for="goalCalories">Calories (kcal)</label><input id="goalCalories" name="calories" type="number" min="1" max="10000" required value="${state.goals.calories}"></div><div class="field"><label for="goalProtein">Protein (g)</label><input id="goalProtein" name="protein" type="number" min="1" max="1000" required value="${state.goals.protein}"></div></div><div class="row" style="margin-top:10px"><div class="field"><label for="goalWater">Water (bottles)</label><input id="goalWater" name="water" type="number" min="1" max="100" required value="${state.goals.water}"></div><div class="field"><label for="bottleMl">Bottle size (ml)</label><input id="bottleMl" name="bottleMl" type="number" min="1" max="10000" required value="${state.goals.bottleMl}"></div></div><div class="field" style="margin-top:10px"><label for="goalSteps">Steps</label><input id="goalSteps" name="steps" type="number" min="1" max="100000" required value="${state.goals.steps}"></div><button class="btn primary" style="margin-top:12px" type="submit">Save goals</button></form></section>
       <section class="panel"><div class="section-head"><h2>Manage food presets</h2><span class="subtle">${state.foods.length} foods</span></div><div class="preset-list">${state.foods.map(food=>`<div class="preset-row"><div><div class="preset-title">${esc(food.name)}${food.estimate?'<span class="estimate">EST.</span>':""}</div><div class="subtle">${food.cal} kcal · ${food.protein}g protein</div></div><div class="preset-actions"><button class="btn small" data-action="edit-preset" data-id="${esc(food.id)}">Edit</button><button class="btn small danger" data-action="delete-preset" data-id="${esc(food.id)}" aria-label="Delete ${esc(food.name)}">×</button></div></div>`).join("")}</div></section>
       <section class="panel"><h2>Data controls</h2><p class="subtle">Reset only ${esc(selectedDate)} or remove all app data from this device.</p><div class="actions"><button class="btn danger" data-action="reset-day">Reset selected day</button><button class="btn danger" data-action="clear-all">Clear all data</button></div></section>
+      <section class="panel"><h2>Apple Health Shortcut import</h2><p class="subtle">In Shortcuts, build and open this URL in Safari with your Health values substituted, using “Open URLs”:</p><p><code style="overflow-wrap:anywhere">https://mohank421-comet.github.io/healh-powerhouse/?steps=6535&amp;activeCal=932&amp;restingCal=1900&amp;distanceMi=3.1&amp;exerciseMin=83&amp;weight=254</code></p><p class="subtle">Supported parameters: steps, activeCal, restingCal, distanceMi, exerciseMin, weight, and water. Valid values are saved for today and removed from the address bar. Calories burned are estimates and are not added to your food goal.</p></section>
       <p class="notice">Your data stays in this browser's local storage. Once loaded, the app works offline.</p>`;
   }
   function render() {
@@ -896,6 +945,7 @@ const CoachRepLogic = Object.freeze({
     catch(error){console.error("Could not import backup.",error);alert(`Import failed: ${error.message}`);}
     finally{event.target.value="";}
   });
+  importHealthUrl();
   render();
 })();
 </script>
