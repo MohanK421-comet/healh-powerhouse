@@ -23,6 +23,23 @@
 .coach-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
 .coach-timer{font-size:42px}
 @media(min-width:620px){.coach-video-shell{max-height:560px}.coach-reps{font-size:90px}}
+.food-tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:-3px 0 14px}
+.food-tools .btn{min-height:58px;font-size:14px}
+.barcode-video-shell{position:relative;width:100%;aspect-ratio:4/3;max-height:54vh;background:#090d0a;border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:12px}
+.barcode-video-shell video{width:100%;height:100%;object-fit:cover}
+.barcode-lookup{display:flex;gap:9px;align-items:end;margin-top:14px}
+.barcode-lookup .field{min-width:0}
+.barcode-lookup .btn{white-space:nowrap}
+.scanner-error{padding:12px;border:1px solid #754343;background:#321d1d;color:#ffc1c1;border-radius:12px;font-size:13px;line-height:1.45;margin-top:12px}
+.food-editor-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.food-editor-controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end;margin-top:13px}
+.food-editor-controls .field{min-width:0}
+.field-label{display:block;color:var(--muted);font-size:12px;font-weight:700;margin-bottom:6px}
+.food-preview{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:11px;font-size:12px;line-height:1.7;color:var(--muted)}
+.food-preview strong{color:var(--text)}
+.manual-preset-check{display:flex;align-items:center;gap:8px;margin-top:12px;color:var(--muted);font-size:13px}
+.manual-preset-check input{width:22px;height:22px;accent-color:var(--green)}
+@media(max-width:380px){.barcode-lookup{align-items:stretch;flex-direction:column}.barcode-lookup .btn{width:100%}.food-editor-fields{gap:8px}}
 </style>
 </head>
 <body>
@@ -119,6 +136,9 @@ const CoachRepLogic = Object.freeze({
   let mediaPipeLoadPromise=null;
   const POSE_CDN="https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404";
   const CAMERA_CDN="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3.1675466862";
+  let barcodeScannerOpen=false, barcodeCameraStarting=false, barcodeScannerError="", barcodeScannerStatus="Camera is off.", barcodeStream=null, barcodeDetector=null, barcodeFrame=0, barcodeFrameTimer=0, barcodeFrameBusy=false, zxingReader=null, zxingLoadPromise=null, barcodeScanToken=0;
+  let barcodeLookupLoading=false, barcodeLookupError="", barcodeNumber="", barcodeLookupToken=0, barcodeLookupController=null, foodDraft=null, manualFoodOpen=false, manualFood=null, manualSavePreset=false, manualFeedback="";
+  const ZXING_CDN="https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/umd/zxing-browser.min.js";
   const $ = selector => document.querySelector(selector);
   const esc = value => String(value).replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
   const save = () => {
@@ -139,8 +159,10 @@ const CoachRepLogic = Object.freeze({
   const totals = (key = selectedDate) => day(key, false).foods.reduce((result,item) => {
     result.cal += (Number(item.cal)||0) * (Number(item.qty)||0);
     result.protein += (Number(item.protein)||0) * (Number(item.qty)||0);
+    result.carbs += (Number(item.carbs)||0) * (Number(item.qty)||0);
+    result.fat += (Number(item.fat)||0) * (Number(item.qty)||0);
     return result;
-  }, {cal:0,protein:0});
+  }, {cal:0,protein:0,carbs:0,fat:0});
   function showToast(text) {
     const el = $("#toast"); el.textContent = text; el.classList.add("show");
     clearTimeout(toastTimeout); toastTimeout = setTimeout(()=>el.classList.remove("show"),1800);
@@ -173,15 +195,42 @@ const CoachRepLogic = Object.freeze({
       <section class="panel"><div class="section-head"><h2>Weight</h2><span class="subtle">Log for ${isToday?"today":esc(selectedDate)}</span></div><div class="row"><div class="field"><label for="weight">Weight (kg)</label><input id="weight" type="number" min="0" step="0.1" placeholder="e.g. 75.0" value="${esc(d.weight)}"></div><button class="btn primary" data-action="save-weight">Save weight</button></div></section>
       <section class="panel"><div class="section-head"><h2>Protein streak</h2><span>⚡</span></div><div class="stat-value" style="margin:0">${streak} <small>day${streak===1?"":"s"} in a row</small></div><p class="notice">Consecutive days meeting your ${g.protein}g protein goal.</p></section>`;
   }
+  function formatMacro(value) {
+    const rounded=Math.round((Number(value)||0)*10)/10;
+    return Number.isInteger(rounded)?String(rounded):rounded.toFixed(1);
+  }
+  function renderFoodEditorFields(food,kind) {
+    const field=(name,label,options={})=>`<div class="field"><label for="${kind}-${name}">${label}</label><input id="${kind}-${name}" ${options.required?"required":""} ${options.type==="text"?`type="text" maxlength="${options.maxlength||80}" ${options.inputmode?`inputmode="${options.inputmode}"`:""}`:`type="number" min="${options.min||0}" step="${options.step||"0.1"}"`} data-food-editor="${kind}" data-food-field="${name}" value="${esc(food[name]===undefined?"":food[name])}" ${options.placeholder?`placeholder="${options.placeholder}"`:""}></div>`;
+    return `<div class="food-editor-fields">${field("name","Food name",{type:"text",required:true,placeholder:"e.g. Greek yogurt"})}${kind==="manual"?field("barcode","Barcode (optional)",{type:"text",maxlength:20,inputmode:"numeric",placeholder:"UPC / EAN number"}):""}${field("cal","Calories (kcal)",{required:true})}${field("protein","Protein (g)",{required:true})}${field("carbs","Carbohydrates (g)")}${field("fat","Fat (g)")}${field("servingGrams","Serving size (g)",{required:true,min:0.1,step:"0.1"})}</div>`;
+  }
+  function renderFoodEditorControls(food,kind) {
+    const qty=Number(food.qty)||0, servingGrams=Number(food.servingGrams)||0;
+    return `<div class="food-editor-controls"><div><span class="field-label">Servings</span><div class="quantity"><button class="btn" type="button" data-action="food-quantity" data-kind="${kind}" data-delta="-1" aria-label="Remove one serving">−</button><span class="count" id="${kind}Quantity">${formatMacro(qty)}</span><button class="btn" type="button" data-action="food-quantity" data-kind="${kind}" data-delta="1" aria-label="Add one serving">＋</button></div></div><div class="field"><label for="${kind}-grams">Total grams</label><input id="${kind}-grams" type="number" min="0" step="1" data-food-editor="${kind}" data-food-field="grams" value="${formatMacro(qty*servingGrams)}"></div></div>
+      <div class="food-preview" id="${kind}Preview">This amount: <strong id="${kind}CaloriesTotal">${formatMacro((Number(food.cal)||0)*qty)} kcal</strong> · <strong id="${kind}ProteinTotal">${formatMacro((Number(food.protein)||0)*qty)}g protein</strong> · <strong id="${kind}CarbsTotal">${formatMacro((Number(food.carbs)||0)*qty)}g carbs</strong> · <strong id="${kind}FatTotal">${formatMacro((Number(food.fat)||0)*qty)}g fat</strong></div>`;
+  }
+  function renderFoodDraft() {
+    return `<section class="panel"><div class="section-head"><h2>Product details</h2><span class="subtle">Barcode ${esc(foodDraft.barcode)}</span></div>${foodDraft.brand?`<p class="subtle">Brand: ${esc(foodDraft.brand)}</p>`:""}${renderFoodEditorFields(foodDraft,"draft")}${renderFoodEditorControls(foodDraft,"draft")}<div class="actions" style="margin-top:14px"><button class="btn primary" data-action="add-draft">Add to Today</button><button class="btn" data-action="save-draft-preset">Save as Preset</button><button class="btn ghost" data-action="cancel-draft">Cancel</button></div></section>`;
+  }
+  function renderManualFoodForm() {
+    return `<section class="panel"><div class="section-head"><h2>Manual food</h2><span class="subtle">Enter nutrition per serving</span></div>${manualFeedback?`<div class="${manualFeedback.startsWith("Could not")||manualFeedback.startsWith("Not found")||manualFeedback.startsWith("Missing")?"scanner-error":"notice"}">${esc(manualFeedback)}</div>`:""}${renderFoodEditorFields(manualFood,"manual")}${renderFoodEditorControls(manualFood,"manual")}<label class="manual-preset-check"><input type="checkbox" id="manualSavePreset" ${manualSavePreset?"checked":""}> Save as preset when adding</label><div class="actions" style="margin-top:14px"><button class="btn primary" data-action="add-manual">Add to Today</button><button class="btn" data-action="save-manual-preset">Save as Preset</button><button class="btn ghost" data-action="cancel-manual">Cancel</button></div></section>`;
+  }
+  function renderBarcodeScanner() {
+    return `<section class="panel"><div class="section-head"><h2>Scan a product</h2><button class="btn small ghost" data-action="barcode-cancel">Close</button></div><p class="notice">Allow camera access and point the rear camera at a UPC or EAN barcode. Camera access requires HTTPS on iPhone.</p><div class="barcode-video-shell"><video id="barcodeVideo" autoplay muted playsinline></video></div><p id="barcodeScannerStatus" class="coach-status" aria-live="polite">${esc(barcodeScannerStatus)}</p>${barcodeScannerError?`<div class="scanner-error" role="alert">${esc(barcodeScannerError)}</div>`:""}<div class="actions" style="margin-top:10px"><button class="btn primary" data-action="barcode-start-camera" ${barcodeCameraStarting||barcodeStream?"disabled":""}>${barcodeCameraStarting?"Starting camera…":barcodeStream?"Camera On":"Start Rear Camera"}</button><button class="btn" data-action="barcode-stop-camera" ${barcodeCameraStarting||barcodeStream?"":"disabled"}>Stop Camera</button></div><form id="barcodeLookupForm" class="barcode-lookup"><div class="field"><label for="barcodeLookupInput">Enter barcode manually</label><input id="barcodeLookupInput" name="barcode" type="text" inputmode="numeric" autocomplete="off" maxlength="20" value="${esc(barcodeNumber)}" placeholder="e.g. 049000042566"></div><button class="btn primary" type="submit" ${barcodeLookupLoading?"disabled":""}>${barcodeLookupLoading?"Looking up…":"Look Up Barcode"}</button></form></section>`;
+  }
   function renderFood() {
     const d=day(), t=totals();
     const foods=state.foods.filter(food=>food.name.toLowerCase().includes(searchText.toLowerCase()));
     return `${header("Food","FUEL YOUR DAY")}
-      <section class="panel"><div class="section-head"><h2>Food presets</h2><span class="subtle">Tap to add 1 serving</span></div><input class="search" id="foodSearch" type="search" placeholder="Search foods..." value="${esc(searchText)}" aria-label="Search presets"><div class="food-grid" style="margin-top:12px">${foods.length?foods.map(food=>`<button class="food-card" data-action="add-food" data-id="${esc(food.id)}"><strong>${esc(food.name)}${food.estimate?'<span class="estimate">EST.</span>':""}</strong><div class="food-meta">${food.cal} kcal · ${food.protein}g protein</div></button>`).join(""):'<div class="empty" style="grid-column:1/-1">No matching foods.</div>'}</div></section>
+      <div class="food-tools"><button class="btn primary" data-action="open-barcode-scanner">▦ Scan Barcode</button><button class="btn" data-action="open-manual-food">＋ Add Manual Food</button></div>
+      ${barcodeScannerOpen?renderBarcodeScanner():""}
+      ${barcodeLookupLoading?'<section class="panel"><p class="notice">Looking up product in Open Food Facts…</p></section>':""}
+      ${barcodeLookupError?`<section class="panel"><div class="scanner-error" role="alert">${esc(barcodeLookupError)}</div></section>`:""}
+      ${foodDraft?renderFoodDraft():""}
+      ${manualFoodOpen?renderManualFoodForm():""}
+      <section class="panel"><div class="section-head"><h2>Food presets</h2><span class="subtle">Tap to add 1 serving</span></div><input class="search" id="foodSearch" type="search" placeholder="Search foods..." value="${esc(searchText)}" aria-label="Search presets"><div class="food-grid" style="margin-top:12px">${foods.length?foods.map(food=>`<button class="food-card" data-action="add-food" data-id="${esc(food.id)}"><strong>${esc(food.name)}${food.estimate?'<span class="estimate">EST.</span>':""}</strong><div class="food-meta">${food.cal} kcal · ${food.protein}g protein${food.barcode?` · ${esc(food.barcode)}`:""}</div></button>`).join(""):'<div class="empty" style="grid-column:1/-1">No matching foods.</div>'}</div></section>
       <section class="panel"><div class="section-head"><h2>Today's food</h2><span class="subtle">${d.foods.length} item${d.foods.length===1?"":"s"}</span></div>
-      ${d.foods.length?d.foods.map((item,index)=>`<div class="food-entry"><div class="entry-main"><strong>${esc(item.name)}${item.estimate?'<span class="estimate">EST.</span>':""}</strong><div class="subtle">${item.cal} kcal · ${item.protein}g protein per serving</div></div><div class="quantity"><button class="btn" data-action="qty" data-index="${index}" data-delta="-1" aria-label="Remove one serving">−</button><span class="count">${item.qty}</span><button class="btn" data-action="qty" data-index="${index}" data-delta="1" aria-label="Add one serving">＋</button><button class="btn danger" data-action="delete-entry" data-index="${index}" aria-label="Delete food entry">×</button></div></div>`).join(""):'<div class="empty">Nothing logged yet. Tap a preset above to start.</div>'}
-      <div class="summary-line"><span>Daily total</span><strong>${Math.round(t.cal).toLocaleString()} kcal · ${Math.round(t.protein)}g protein</strong></div></section>
-      <section class="panel"><h2>Add a custom food</h2><form id="customFoodForm"><div class="field" style="margin-bottom:10px"><label for="customName">Food name</label><input id="customName" name="name" required maxlength="80" placeholder="e.g. Greek yogurt"></div><div class="row"><div class="field"><label for="customCal">Calories</label><input id="customCal" name="cal" type="number" min="0" max="10000" step="1" required></div><div class="field"><label for="customProtein">Protein (g)</label><input id="customProtein" name="protein" type="number" min="0" max="1000" step="1" required></div></div><button class="btn primary" style="margin-top:12px" type="submit">Save as preset</button></form></section>`;
+      ${d.foods.length?d.foods.map((item,index)=>`<div class="food-entry"><div class="entry-main"><strong>${esc(item.name)}${item.estimate?'<span class="estimate">EST.</span>':""}</strong><div class="subtle">${item.cal} kcal · ${item.protein}g protein per serving</div></div><div class="quantity"><button class="btn" data-action="qty" data-index="${index}" data-delta="-1" aria-label="Remove one serving">−</button><span class="count">${formatMacro(item.qty)}</span><button class="btn" data-action="qty" data-index="${index}" data-delta="1" aria-label="Add one serving">＋</button><button class="btn danger" data-action="delete-entry" data-index="${index}" aria-label="Delete food entry">×</button></div></div>`).join(""):'<div class="empty">Nothing logged yet. Tap a preset above to start.</div>'}
+      <div class="summary-line"><span>Daily total</span><strong>${Math.round(t.cal).toLocaleString()} kcal · ${Math.round(t.protein)}g protein · ${formatMacro(t.carbs)}g carbs · ${formatMacro(t.fat)}g fat</strong></div></section>`;
   }
   function renderWorkout() {
     const workout=day().workouts[selectedSplit]||{};
@@ -242,8 +291,283 @@ const CoachRepLogic = Object.freeze({
   function addFood(id) {
     const food=state.foods.find(item=>item.id===id);if(!food)return;
     const d=day(), existing=d.foods.find(item=>item.id===id);
-    if(existing) existing.qty++; else d.foods.push({id:food.id,name:food.name,cal:Number(food.cal),protein:Number(food.protein),estimate:!!food.estimate,qty:1});
+    if(existing) existing.qty++; else d.foods.push({id:food.id,name:food.name,cal:Number(food.cal),protein:Number(food.protein),carbs:Number(food.carbs)||0,fat:Number(food.fat)||0,servingGrams:Number(food.servingGrams)||0,barcode:food.barcode||"",brand:food.brand||"",estimate:!!food.estimate,qty:1});
     save();render();showToast(`Added ${food.name}`);
+  }
+  function emptyFoodEditor(barcode="") {
+    return {barcode,name:"",cal:"",protein:"",carbs:"",fat:"",servingGrams:100,qty:1};
+  }
+  function editorFor(kind) {return kind==="draft"?foodDraft:manualFood;}
+  function updateFoodEditorPreview(kind,updateGrams=true) {
+    const food=editorFor(kind);if(!food)return;
+    const qty=Math.max(0,Number(food.qty)||0);
+    const values={cal:food.cal,protein:food.protein,carbs:food.carbs,fat:food.fat};
+    for(const [field,value] of Object.entries(values)){
+      const label=field==="cal"?"Calories":field[0].toUpperCase()+field.slice(1);
+      const target=$(`#${kind}${label}Total`);
+      if(target)target.textContent=`${formatMacro((Number(value)||0)*qty)}${field==="cal"?" kcal":`g ${field}`}`;
+    }
+    const quantity=$("#"+kind+"Quantity");if(quantity)quantity.textContent=formatMacro(qty);
+    const grams=$("#main [data-food-editor='"+kind+"'][data-food-field='grams']");
+    if(updateGrams&&grams&&document.activeElement!==grams)grams.value=formatMacro(qty*(Number(food.servingGrams)||0));
+  }
+  function updateFoodEditorFromInput(target) {
+    const kind=target.dataset.foodEditor,field=target.dataset.foodField,food=editorFor(kind);if(!food)return;
+    food[field]=target.value;
+    if(field==="grams"){
+      const serving=Number(food.servingGrams)||0;
+      food.qty=serving>0?(Number(target.value)||0)/serving:0;
+      updateFoodEditorPreview(kind,false);
+    }else updateFoodEditorPreview(kind,true);
+  }
+  function normalizeBarcode(value) {
+    const code=String(value||"").trim().replace(/[\s-]/g,"");
+    return /^\d{6,20}$/.test(code)?code:"";
+  }
+  function finiteNutrition(value) {
+    if(value===undefined||value===null||value==="")return null;
+    const number=Number(value);
+    return Number.isFinite(number)&&number>=0?number:null;
+  }
+  function servingWeightGrams(servingSize) {
+    const text=String(servingSize||"");
+    const ounce=text.match(/([\d.,]+)\s*(fl\s*)?oz\b/i);
+    if(ounce){const amount=Number(ounce[1].replace(",","."));return amount*(ounce[2]?29.5735:28.3495);}
+    const match=text.match(/([\d.,]+)\s*(kg|g|ml|l)\b/i);
+    if(!match)return 100;
+    const amount=Number(match[1].replace(",",".")),unit=match[2].toLowerCase();
+    return unit==="kg"||unit==="l"?amount*1000:amount;
+  }
+  function productMacro(nutriments,key,servingGrams) {
+    const perServing=finiteNutrition(nutriments[`${key}_serving`]);
+    if(perServing!==null)return perServing;
+    const per100g=finiteNutrition(nutriments[`${key}_100g`]);
+    return per100g===null?null:per100g*servingGrams/100;
+  }
+  function foodDraftFromProduct(product,barcode) {
+    const nutriments=product.nutriments||{},servingGrams=servingWeightGrams(product.serving_size);
+    const cal=productMacro(nutriments,"energy-kcal",servingGrams),protein=productMacro(nutriments,"proteins",servingGrams);
+    const carbs=productMacro(nutriments,"carbohydrates",servingGrams),fat=productMacro(nutriments,"fat",servingGrams);
+    if(cal===null||protein===null||carbs===null||fat===null)return null;
+    const brand=String(product.brands||"").trim(),name=String(product.product_name||product.product_name_en||brand||"Scanned food").trim();
+    return {barcode,name,brand,cal,protein,carbs,fat,servingGrams,qty:1};
+  }
+  function manualValuesFromProduct(product,barcode) {
+    const nutriments=product&&product.nutriments||{},servingGrams=servingWeightGrams(product&&product.serving_size);
+    const brand=String(product&&product.brands||"").trim();
+    return {barcode,name:String(product&&(product.product_name||product.product_name_en)||brand||"").trim(),brand,
+      cal:productMacro(nutriments,"energy-kcal",servingGrams)??"",protein:productMacro(nutriments,"proteins",servingGrams)??"",
+      carbs:productMacro(nutriments,"carbohydrates",servingGrams)??"",fat:productMacro(nutriments,"fat",servingGrams)??"",servingGrams,qty:1};
+  }
+  function saveFoodPreset(food) {
+    const barcode=normalizeBarcode(food.barcode);
+    const duplicate=barcode?state.foods.find(item=>String(item.barcode||"")===barcode):null;
+    const id=duplicate?duplicate.id:barcode?`barcode-${barcode}`:`manual-${Date.now()}-${Math.random().toString(36).slice(2,7)}`;
+    const preset={id,name:String(food.name).trim(),cal:Number(food.cal),protein:Number(food.protein),carbs:Number(food.carbs)||0,fat:Number(food.fat)||0,servingGrams:Number(food.servingGrams),barcode,brand:String(food.brand||"").trim()};
+    if(duplicate){
+      Object.assign(duplicate,preset);
+      state.foods=state.foods.filter(item=>item===duplicate||String(item.barcode||"")!==barcode);
+    }else state.foods.push(preset);
+    return preset;
+  }
+  function validateFoodEditor(food,requireQuantity) {
+    const name=String(food&&food.name||"").trim(),cal=finiteNutrition(food&&food.cal),protein=finiteNutrition(food&&food.protein);
+    const carbs=food&&food.carbs===""?0:finiteNutrition(food&&food.carbs),fat=food&&food.fat===""?0:finiteNutrition(food&&food.fat);
+    const servingGrams=finiteNutrition(food&&food.servingGrams),qty=Number(food&&food.qty);
+    const barcodeText=String(food&&food.barcode||"").trim(),barcode=barcodeText?normalizeBarcode(barcodeText):"";
+    if(!name)return {error:"Enter a food name."};
+    if(cal===null||protein===null)return {error:"Enter valid calories and protein values."};
+    if(carbs===null||fat===null)return {error:"Carbs and fat must be zero or higher."};
+    if(servingGrams===null||servingGrams<=0)return {error:"Enter a serving size greater than zero grams."};
+    if(requireQuantity&&(!Number.isFinite(qty)||qty<=0))return {error:"Enter an amount greater than zero."};
+    if(barcodeText&&!barcode)return {error:"Barcode must contain 6–20 digits."};
+    return {food:{...food,name,cal,protein,carbs,fat,servingGrams,qty,barcode}};
+  }
+  function addFoodEditorToToday(food) {
+    const id=food.barcode?`barcode-${food.barcode}`:`manual-${Date.now()}-${Math.random().toString(36).slice(2,7)}`;
+    const existing=day().foods.find(item=>item.id===id||(food.barcode&&String(item.barcode||"")===food.barcode));
+    if(existing)existing.qty=(Number(existing.qty)||0)+Number(food.qty);
+    else day().foods.push({id,name:food.name,cal:food.cal,protein:food.protein,carbs:food.carbs,fat:food.fat,servingGrams:food.servingGrams,barcode:food.barcode||"",brand:food.brand||"",qty:Number(food.qty)});
+    save();
+  }
+  function setManualFallback(code,message,product=null) {
+    manualFood=manualValuesFromProduct(product,code);manualFoodOpen=true;manualSavePreset=true;manualFeedback=message;
+    foodDraft=null;barcodeLookupError="";
+  }
+  function lookupBarcode(value) {
+    const code=normalizeBarcode(value);
+    if(!code){barcodeScannerError="Enter a valid barcode number (6–20 digits).";render();return;}
+    closeBarcodeScanner(false);
+    if(barcodeLookupController)barcodeLookupController.abort();
+    barcodeNumber=code;barcodeLookupError="";foodDraft=null;manualFoodOpen=false;manualFeedback="";barcodeLookupLoading=true;
+    const request=++barcodeLookupToken,controller=new AbortController();barcodeLookupController=controller;
+    render();
+    (async()=>{
+      try{
+        const response=await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json`,{signal:controller.signal});
+        if(!response.ok)throw new Error(`Open Food Facts returned HTTP ${response.status}.`);
+        const payload=await response.json();
+        if(payload.status!==1||!payload.product){
+          setManualFallback(code,"Not found in Open Food Facts. Enter the nutrition details below; adding it can save it as a preset.");
+        }else{
+          const parsed=foodDraftFromProduct(payload.product,code);
+          if(parsed)foodDraft=parsed;
+          else setManualFallback(code,"Missing calorie, protein, carbohydrate, or fat data in Open Food Facts. Complete the fields below, then add the food and save it as a preset.",payload.product);
+        }
+      }catch(error){
+        if(error.name==="AbortError")return;
+        console.error("Open Food Facts lookup failed.",error);
+        setManualFallback(code,`Could not retrieve this product from Open Food Facts. Check your connection and enter the details manually. ${error.message}`);
+      }finally{
+        if(request===barcodeLookupToken){barcodeLookupLoading=false;barcodeLookupController=null;render();}
+      }
+    })();
+  }
+  function releaseBarcodeCamera(invalidate=true) {
+    if(invalidate)barcodeScanToken++;
+    if(barcodeFrame){cancelAnimationFrame(barcodeFrame);barcodeFrame=0;}
+    if(barcodeFrameTimer){clearTimeout(barcodeFrameTimer);barcodeFrameTimer=0;}
+    barcodeFrameBusy=false;
+    if(zxingReader&&typeof zxingReader.reset==="function"){
+      try{zxingReader.reset();}catch(error){console.error("ZXing scanner shutdown failed.",error);}
+    }
+    zxingReader=null;barcodeDetector=null;
+    const video=$("#barcodeVideo"),stream=barcodeStream||(video&&video.srcObject);
+    if(stream&&typeof stream.getTracks==="function")stream.getTracks().forEach(track=>track.stop());
+    if(video)video.srcObject=null;
+    barcodeStream=null;barcodeCameraStarting=false;
+  }
+  function closeBarcodeScanner(refresh=true) {
+    releaseBarcodeCamera();
+    barcodeScannerOpen=false;barcodeScannerError="";barcodeScannerStatus="Camera is off.";
+    if(refresh&&activeTab==="food")render();
+  }
+  function scannerCameraErrorMessage(error) {
+    if(error&&/jsDelivr|ZXing/i.test(error.message||""))
+      return "The barcode scanner could not load ZXing from jsDelivr. Check your internet connection or content blocker, or enter the barcode manually.";
+    if(error&&["NotAllowedError","PermissionDeniedError","SecurityError"].includes(error.name))
+      return "Camera permission was denied. On iPhone, open aA → Website Settings → Camera and choose Allow (or check Settings → Safari → Camera), then reload. Camera access requires HTTPS. You can enter the barcode manually below.";
+    if(error&&error.name==="NotFoundError")
+      return "No rear camera was found. Connect or enable a camera, or enter the barcode manually.";
+    if(error&&["NotReadableError","AbortError"].includes(error.name))
+      return "The camera could not be opened. Close other apps using it, then retry or enter the barcode manually.";
+    return `Barcode camera could not start: ${error&&error.message?error.message:"an unknown error occurred"}. Check camera permission and HTTPS, or enter the barcode manually.`;
+  }
+  function syncBarcodeCameraControls() {
+    const start=$("#main [data-action='barcode-start-camera']"),stop=$("#main [data-action='barcode-stop-camera']");
+    if(start){start.disabled=barcodeCameraStarting||!!barcodeStream;start.textContent=barcodeCameraStarting?"Starting camera…":barcodeStream?"Camera On":"Start Rear Camera";}
+    if(stop)stop.disabled=!barcodeCameraStarting&&!barcodeStream;
+    const status=$("#barcodeScannerStatus");if(status)status.textContent=barcodeScannerStatus;
+  }
+  function loadZXing() {
+    if(window.ZXingBrowser&&window.ZXingBrowser.BrowserMultiFormatReader)return Promise.resolve();
+    if(!zxingLoadPromise){
+      zxingLoadPromise=new Promise((resolve,reject)=>{
+        const script=document.createElement("script");script.src=ZXING_CDN;script.async=true;
+        script.onload=()=>window.ZXingBrowser&&window.ZXingBrowser.BrowserMultiFormatReader?resolve():reject(new Error("ZXing loaded without BrowserMultiFormatReader."));
+        script.onerror=()=>{script.remove();reject(new Error("Could not load ZXing from jsDelivr."));};
+        document.head.appendChild(script);
+      }).catch(error=>{zxingLoadPromise=null;throw error;});
+    }
+    return zxingLoadPromise;
+  }
+  function barcodeCameraFailure(error,request) {
+    if(request!==barcodeScanToken)return;
+    console.error("Barcode camera failed.",error);
+    releaseBarcodeCamera(false);barcodeCameraStarting=false;barcodeScannerError=scannerCameraErrorMessage(error);
+    barcodeScannerStatus="Scanner unavailable. Enter the barcode manually.";
+    if(activeTab==="food"&&barcodeScannerOpen)render();
+  }
+  function acceptScannedBarcode(value,request) {
+    if(request!==barcodeScanToken||!barcodeScannerOpen)return;
+    const code=normalizeBarcode(value);
+    if(!code){barcodeScannerError="This was not a numeric UPC/EAN barcode. Try another code or enter it manually.";barcodeScannerStatus=barcodeScannerError;syncBarcodeCameraControls();return;}
+    lookupBarcode(code);
+  }
+  async function scanNativeBarcodeFrame(request) {
+    if(request!==barcodeScanToken||!barcodeScannerOpen||!barcodeDetector)return;
+    const video=$("#barcodeVideo");
+    if(!video||video.readyState<2){barcodeFrame=requestAnimationFrame(()=>scanNativeBarcodeFrame(request));return;}
+    try{
+      const results=await barcodeDetector.detect(video);
+      if(results.length&&results[0].rawValue){acceptScannedBarcode(results[0].rawValue,request);return;}
+    }catch(error){barcodeCameraFailure(error,request);return;}
+    if(request===barcodeScanToken&&barcodeScannerOpen&&barcodeDetector)barcodeFrame=requestAnimationFrame(()=>scanNativeBarcodeFrame(request));
+  }
+  function isZXingNoRead(error) {
+    const name=error&&(error.name||error.constructor&&error.constructor.name)||"";
+    return ["NotFoundException","ChecksumException","FormatException"].includes(name)||/no .*readers|not found/i.test(error&&error.message||"");
+  }
+  async function scanZXingFrame(request) {
+    if(request!==barcodeScanToken||!barcodeScannerOpen||!zxingReader)return;
+    const video=$("#barcodeVideo");
+    if(!video||video.readyState<2){barcodeFrameTimer=setTimeout(()=>scanZXingFrame(request),180);return;}
+    try{
+      const result=await zxingReader.decodeFromVideoElement(video);
+      if(result){acceptScannedBarcode(result.getText(),request);return;}
+    }catch(error){
+      if(!isZXingNoRead(error)){barcodeCameraFailure(error,request);return;}
+    }
+    if(request===barcodeScanToken&&barcodeScannerOpen&&zxingReader)barcodeFrameTimer=setTimeout(()=>scanZXingFrame(request),180);
+  }
+  function startBarcodeCamera() {
+    if(barcodeCameraStarting||barcodeStream)return;
+    barcodeScannerOpen=true;barcodeCameraStarting=true;barcodeScannerError="";barcodeScannerStatus="Requesting rear camera permission…";render();
+    const request=++barcodeScanToken;
+    (async()=>{
+      try{
+        if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)
+          throw new Error("Camera access requires a secure HTTPS page and a browser with camera support.");
+        const video=$("#barcodeVideo");
+        if(!video)throw new Error("Barcode camera preview is unavailable. Close and reopen the scanner.");
+        const stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}}});
+        if(request!==barcodeScanToken||!barcodeScannerOpen){stream.getTracks().forEach(track=>track.stop());return;}
+        barcodeStream=stream;video.srcObject=stream;await video.play();
+        if(request!==barcodeScanToken||!barcodeScannerOpen){releaseBarcodeCamera(false);return;}
+        let detector=null;
+        if(typeof window.BarcodeDetector==="function"){
+          try{
+            const formats=typeof window.BarcodeDetector.getSupportedFormats==="function"?await window.BarcodeDetector.getSupportedFormats():[];
+            const productFormats=formats.filter(format=>["ean_13","ean_8","upc_a","upc_e","code_128","code_39","itf"].includes(format));
+            if(productFormats.length)detector=new window.BarcodeDetector({formats:productFormats});
+          }catch(error){console.warn("Native BarcodeDetector unavailable; trying ZXing.",error);}
+        }
+        if(request!==barcodeScanToken||!barcodeScannerOpen){releaseBarcodeCamera(false);return;}
+        if(detector){
+          barcodeDetector=detector;barcodeCameraStarting=false;barcodeScannerStatus="Rear camera ready. Hold the barcode steady in view.";syncBarcodeCameraControls();
+          barcodeFrame=requestAnimationFrame(()=>scanNativeBarcodeFrame(request));
+          return;
+        }
+        try{await loadZXing();}
+        catch(error){throw new Error(`jsDelivr ZXing load failed: ${error.message}`);}
+        if(request!==barcodeScanToken||!barcodeScannerOpen){releaseBarcodeCamera(false);return;}
+        zxingReader=new window.ZXingBrowser.BrowserMultiFormatReader();
+        barcodeCameraStarting=false;barcodeScannerStatus="Rear camera ready. Hold the barcode steady in view.";syncBarcodeCameraControls();
+        scanZXingFrame(request);
+      }catch(error){
+        if(request!==barcodeScanToken)return;
+        barcodeCameraFailure(error,request);
+      }
+    })();
+  }
+  function commitFoodDraft(savePreset=false) {
+    const validation=validateFoodEditor(foodDraft,!savePreset);
+    if(validation.error){barcodeLookupError=validation.error;render();return;}
+    const product=validation.food,duplicate=product.barcode&&state.foods.some(item=>String(item.barcode||"")===product.barcode);
+    if(savePreset)saveFoodPreset(product);
+    else addFoodEditorToToday(product);
+    foodDraft=null;barcodeLookupError="";render();
+    showToast(savePreset?(duplicate?"Preset updated":"Preset saved"):"Added to today");
+  }
+  function commitManualFood(addToToday) {
+    const validation=validateFoodEditor(manualFood,addToToday);
+    if(validation.error){manualFeedback=validation.error;render();return;}
+    const product=validation.food,savePreset=!addToToday||manualSavePreset;
+    const duplicate=product.barcode&&state.foods.some(item=>String(item.barcode||"")===product.barcode);
+    if(savePreset)saveFoodPreset(product);
+    if(addToToday)addFoodEditorToToday(product);
+    manualFoodOpen=false;manualFood=null;manualFeedback="";render();
+    showToast(addToToday?(savePreset?"Added and saved as preset":"Added to today"):(duplicate?"Preset updated":"Preset saved"));
   }
   function getWorkoutEntry(index) {
     const d=day();d.workouts[selectedSplit]=d.workouts[selectedSplit]||{};d.workouts[selectedSplit][index]=d.workouts[selectedSplit][index]||{};
@@ -483,12 +807,25 @@ const CoachRepLogic = Object.freeze({
   $("#main").addEventListener("click",event=>{
     const button=event.target.closest("button[data-action]");if(!button)return;
     const action=button.dataset.action;
+    if(barcodeScannerOpen&&!["open-barcode-scanner","barcode-start-camera","barcode-stop-camera","barcode-cancel"].includes(action))closeBarcodeScanner(false);
     if(action==="water"){day().water++;save();render();showToast("Water added");}
     if(action==="steps"){day().steps+=1000;save();render();showToast("1,000 steps added");}
     if(action==="save-weight"){const input=$("#weight");day().weight=input.value;save();render();showToast("Weight saved");}
     if(action==="add-food")addFood(button.dataset.id);
     if(action==="qty"){const item=day().foods[Number(button.dataset.index)];if(!item)return;item.qty+=Number(button.dataset.delta);if(item.qty<=0)day().foods.splice(Number(button.dataset.index),1);save();render();}
     if(action==="delete-entry"){day().foods.splice(Number(button.dataset.index),1);save();render();showToast("Food removed");}
+    if(action==="open-barcode-scanner"){if(barcodeLookupController)barcodeLookupController.abort();barcodeLookupToken++;barcodeLookupLoading=false;foodDraft=null;manualFoodOpen=false;manualFood=null;manualFeedback="";startBarcodeCamera();}
+    if(action==="barcode-start-camera")startBarcodeCamera();
+    if(action==="barcode-stop-camera"){releaseBarcodeCamera();barcodeScannerError="";barcodeScannerStatus="Camera stopped. Enter a code or start the rear camera again.";render();}
+    if(action==="barcode-cancel")closeBarcodeScanner();
+    if(action==="open-manual-food"){if(barcodeLookupController)barcodeLookupController.abort();barcodeLookupToken++;barcodeLookupLoading=false;foodDraft=null;manualFood=emptyFoodEditor();manualFoodOpen=true;manualSavePreset=false;manualFeedback="";render();}
+    if(action==="food-quantity"){const food=editorFor(button.dataset.kind);if(!food)return;food.qty=Math.max(0,(Number(food.qty)||0)+Number(button.dataset.delta));updateFoodEditorPreview(button.dataset.kind);}
+    if(action==="add-draft")commitFoodDraft(false);
+    if(action==="save-draft-preset")commitFoodDraft(true);
+    if(action==="cancel-draft"){foodDraft=null;barcodeLookupError="";render();}
+    if(action==="add-manual")commitManualFood(true);
+    if(action==="save-manual-preset")commitManualFood(false);
+    if(action==="cancel-manual"){manualFoodOpen=false;manualFood=null;manualFeedback="";render();}
     if(action==="split"){selectedSplit=button.dataset.split;render();}
     if(action==="open-camera"){activeTab="camera";render();}
     if(action==="coach-back"){stopCoachCamera(false);activeTab="workout";render();}
@@ -525,14 +862,17 @@ const CoachRepLogic = Object.freeze({
     if(target.matches("[data-workout-field]")){const value=target.value;getWorkoutEntry(Number(target.dataset.index))[target.dataset.workoutField]=value===""?"":Number(value);save();}
   });
   $("#main").addEventListener("input",event=>{
-    if(event.target.id==="foodSearch"){const position=event.target.selectionStart;searchText=event.target.value;render();const field=$("#foodSearch");field.focus();field.setSelectionRange(position,position);}
+    const target=event.target;
+    if(target.matches("[data-food-editor]"))updateFoodEditorFromInput(target);
+    if(target.id==="foodSearch"){if(barcodeScannerOpen)closeBarcodeScanner(false);const position=target.selectionStart;searchText=target.value;render();const field=$("#foodSearch");field.focus();field.setSelectionRange(position,position);}
   });
-  $("#nav").addEventListener("click",event=>{const button=event.target.closest("[data-tab]");if(!button)return;if(activeTab==="camera")stopCoachCamera(false);activeTab=button.dataset.tab;render();});
+  $("#nav").addEventListener("click",event=>{const button=event.target.closest("[data-tab]");if(!button)return;if(activeTab==="camera")stopCoachCamera(false);if(barcodeScannerOpen)closeBarcodeScanner(false);activeTab=button.dataset.tab;render();});
   $("#main").addEventListener("submit",event=>{
     event.preventDefault();const form=event.target;
-    if(form.id==="customFoodForm"){const data=new FormData(form),name=String(data.get("name")).trim(),cal=Number(data.get("cal")),protein=Number(data.get("protein"));if(!name||!Number.isFinite(cal)||cal<0||!Number.isFinite(protein)||protein<0)return;const food={id:`custom-${Date.now()}-${Math.random().toString(36).slice(2,7)}`,name,cal,protein};state.foods.push(food);save();searchText="";render();showToast("Preset saved");}
+    if(form.id==="barcodeLookupForm"){const data=new FormData(form);lookupBarcode(data.get("barcode"));}
     if(form.id==="goalsForm"){const data=new FormData(form);state.goals={calories:Number(data.get("calories")),protein:Number(data.get("protein")),water:Number(data.get("water")),bottleMl:Number(data.get("bottleMl")),steps:Number(data.get("steps"))};save();render();showToast("Goals updated");}
   });
+  $("#main").addEventListener("change",event=>{if(event.target.id==="manualSavePreset")manualSavePreset=event.target.checked;});
   $("#importFile").addEventListener("change",async event=>{
     const file=event.target.files[0];if(!file)return;
     try{const imported=JSON.parse(await file.text());if(!imported||imported.version!==1||!imported.goals||!Array.isArray(imported.foods)||!imported.days||typeof imported.days!=="object")throw new Error("This file is not a valid Health Powerhouse backup.");state=imported;save();render();showToast("Backup imported");}
